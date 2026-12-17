@@ -1,0 +1,17 @@
+# 依赖与运行产物
+.venv/
+__pycache__/
+*.pyc
+
+# 数据库（运行时生成，可删掉重置）
+saas.db
+
+# 日志
+server.log
+pip-install.log
+
+# 环境变量（真实密钥不进仓库）
+.env
+
+# 内网穿透工具（本地工具，不进仓库）
+cloudflared.exe
