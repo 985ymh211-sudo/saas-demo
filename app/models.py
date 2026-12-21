@@ -16,8 +16,8 @@ from .database import Base
 
 
 def utcnow() -> datetime:
-    """统一用 UTC 时间，避免时区混乱。"""
-    return datetime.now(timezone.utc)
+    """统一用 UTC 时间（naive）。SQLite 不保存时区信息，用 naive UTC 避免比较时报错。"""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 class User(Base):
@@ -152,3 +152,19 @@ class Usage(Base):
     period_end: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     limit_count: Mapped[int] = mapped_column(Integer, default=0)
     used_count: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class VerificationCode(Base):
+    """邮箱验证码 / 密码重置码。
+
+    开发模式下验证码直接可见（mail.py 返回），生产走 SMTP 邮件。
+    """
+    __tablename__ = "verification_codes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(String(255), index=True)
+    code: Mapped[str] = mapped_column(String(16))
+    purpose: Mapped[str] = mapped_column(String(20))  # register / reset_password
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

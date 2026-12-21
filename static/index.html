@@ -1,207 +1,157 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SaaS 订阅制 · 演示</title>
+<title>SaaS 订阅制演示</title>
+
+<!-- daisyUI 5 + Tailwind 浏览器版（零构建，unpkg 源） -->
+<link href="https://unpkg.com/daisyui@5/daisyui.css" rel="stylesheet" type="text/css" />
+<script src="https://unpkg.com/@tailwindcss/browser@4/dist/index.global.js"></script>
+<!-- Alpine.js（轻量交互，cdnjs 源） -->
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/alpinejs/3.14.9/cdn.min.js"></script>
+
 <style>
-  :root {
-    --bg: #f5f7fa;
-    --card: #ffffff;
-    --border: #e2e8f0;
-    --text: #1f2937;
-    --muted: #6b7280;
-    --primary: #185fa5;
-    --primary-dark: #0c447c;
-    --primary-bg: #e6f1fb;
-    --green: #0f6e56;
-    --green-bg: #e1f5ee;
-    --amber: #854f0b;
-    --amber-bg: #faeeda;
-    --red: #a32d2d;
-    --red-bg: #fcebeb;
-    --radius: 12px;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    font-size: 14px;
-    line-height: 1.6;
-  }
-  header {
-    background: var(--card);
-    border-bottom: 1px solid var(--border);
-    padding: 14px 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .brand { font-size: 16px; font-weight: 600; color: var(--primary-dark); }
-  .brand span { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 6px; }
-  .user-area { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--muted); }
-  main { max-width: 880px; margin: 24px auto; padding: 0 16px; display: flex; flex-direction: column; gap: 16px; }
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 20px;
-  }
-  .card h2 { margin: 0 0 14px; font-size: 15px; font-weight: 600; }
-  .card h2 .step {
+  /* Alpine 初始化前隐藏 x-show 元素，避免闪烁 */
+  [x-cloak] { display: none !important; }
+  .hidden { display: none !important; }
+  /* 步骤圆标 */
+  .step {
     display: inline-flex; align-items: center; justify-content: center;
     width: 22px; height: 22px; border-radius: 50%;
-    background: var(--primary-bg); color: var(--primary-dark);
+    background: #ede9fe; color: #6d28d9;
     font-size: 12px; font-weight: 600; margin-right: 8px;
   }
-  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
-  input {
-    width: 100%; padding: 9px 12px; border: 1px solid var(--border);
-    border-radius: 8px; font-size: 14px; margin-bottom: 10px; background: #fff;
-  }
-  input:focus { outline: none; border-color: var(--primary); }
-  button {
-    padding: 9px 16px; border: none; border-radius: 8px; font-size: 14px;
-    cursor: pointer; background: var(--primary); color: #fff; font-weight: 500;
-  }
-  button:hover { background: var(--primary-dark); }
-  button:disabled { background: #cbd5e1; cursor: not-allowed; }
-  button.secondary { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
-  button.secondary:hover { background: var(--primary-bg); }
-  button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
-  .row { display: flex; gap: 12px; flex-wrap: wrap; }
-  .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-  .tab {
-    padding: 7px 18px; border-radius: 8px; cursor: pointer;
-    border: 1px solid var(--border); color: var(--muted); font-size: 14px;
-  }
-  .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .toast { display: none; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; }
-  .toast.ok { display: block; background: var(--green-bg); color: var(--green); border: 1px solid var(--green); }
-  .toast.err { display: block; background: var(--red-bg); color: var(--red); border: 1px solid var(--red); }
-  .tenant-list { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .hint { font-size: 13px; color: #6b7280; }
+  /* 提示条 */
+  .toast { display: none; padding: 10px 14px; border-radius: 0.75rem; font-size: 13px; margin-bottom: 12px; }
+  .toast.ok  { display: block; background: #ecfdf5; color: #065f46; border: 1px solid #10b981; }
+  .toast.err { display: block; background: #fef2f2; color: #b91c1c; border: 1px solid #ef4444; }
+  /* 租户标签 */
   .tenant-chip {
-    padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border);
+    display: inline-flex; align-items: center; padding: 4px 14px;
+    border-radius: 9999px; border: 1px solid #d1d5db;
     cursor: pointer; font-size: 13px; background: #fff;
   }
-  .tenant-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .plan-cards { display: flex; gap: 12px; flex-wrap: wrap; }
-  .plan {
-    flex: 1; min-width: 180px; border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 16px; cursor: pointer; position: relative;
-  }
-  .plan.active { border-color: var(--primary); background: var(--primary-bg); }
-  .plan .name { font-weight: 600; font-size: 15px; }
-  .plan .price { font-size: 22px; font-weight: 600; margin: 6px 0; color: var(--primary-dark); }
-  .plan .desc { color: var(--muted); font-size: 13px; }
-  .usage-bar { height: 10px; background: var(--bg); border-radius: 6px; overflow: hidden; margin: 8px 0; }
-  .usage-bar .fill { height: 100%; background: var(--green); border-radius: 6px; transition: width .3s; }
-  .usage-bar .fill.warn { background: var(--amber); }
-  .kv { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 8px; }
-  .kv .k { color: var(--muted); font-size: 12px; }
-  .kv .v { font-weight: 600; font-size: 16px; }
-  .logcard pre {
-    background: #0f172a; color: #d1fae5; padding: 14px; border-radius: 8px;
-    font-family: "SF Mono", Consolas, monospace; font-size: 12px; line-height: 1.7;
-    max-height: 320px; overflow-y: auto; margin: 0; white-space: pre-wrap;
-  }
-  .hint { color: var(--muted); font-size: 13px; }
-  .hidden { display: none !important; }
+  .tenant-chip.active { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+  /* 配额进度条 */
+  .usage-bar { height: 10px; background: #e5e7eb; border-radius: 9999px; overflow: hidden; margin: 8px 0; }
+  .usage-bar .fill { height: 100%; background: #16a34a; border-radius: 9999px; transition: width .3s; }
+  .usage-bar .fill.warn { background: #d97706; }
 </style>
 </head>
-<body>
-<header>
-  <div class="brand">SaaS 订阅制演示<span>多租户 · RBAC · 订阅 · 配额</span></div>
-  <div class="user-area" id="userArea"></div>
+<body class="bg-base-200 text-base-content min-h-screen">
+
+<header class="navbar bg-base-100 border-b border-base-300 px-6">
+  <div class="flex-1">
+    <span class="text-lg font-semibold text-primary">SaaS 订阅制演示</span>
+  </div>
+  <div class="flex-none" id="userArea"></div>
 </header>
 
-<main>
+<main class="max-w-4xl mx-auto p-4 flex flex-col gap-4">
+
   <!-- 未登录 -->
-  <section class="card" id="authView">
-    <div class="tabs">
-      <div class="tab active" data-tab="login" onclick="switchTab('login')">登录</div>
-      <div class="tab" data-tab="register" onclick="switchTab('register')">注册</div>
+  <section class="card bg-base-100 border border-base-300 shadow-sm" id="authView" x-data="{ tab: 'login' }">
+    <div class="tabs tabs-box mb-4">
+      <button class="tab" :class="tab==='login' && 'tab-active'" @click="tab='login'">登录</button>
+      <button class="tab" :class="tab==='register' && 'tab-active'" @click="tab='register'">注册</button>
     </div>
     <div class="toast" id="authToast"></div>
-    <div id="loginForm">
-      <label>邮箱</label>
-      <input id="loginEmail" type="text" placeholder="demo@example.com">
-      <label>密码</label>
-      <input id="loginPassword" type="password" placeholder="至少 6 位">
-      <button onclick="doLogin()">登录</button>
+
+    <!-- 登录 -->
+    <div x-show="tab==='login'" x-cloak>
+      <label class="label py-1"><span class="label-text">邮箱</span></label>
+      <input class="input input-bordered w-full" id="loginEmail" type="text" placeholder="demo@example.com">
+      <label class="label py-1"><span class="label-text">密码</span></label>
+      <input class="input input-bordered w-full" id="loginPassword" type="password" placeholder="至少 6 位">
+      <div class="flex justify-end mt-1">
+        <a class="link link-primary text-sm" @click="tab='forgot'">忘记密码？</a>
+      </div>
+      <button class="btn btn-primary mt-3" onclick="doLogin()">登录</button>
     </div>
-    <div id="registerForm" class="hidden">
-      <label>邮箱</label>
-      <input id="regEmail" type="text" placeholder="your@example.com">
-      <label>密码</label>
-      <input id="regPassword" type="password" placeholder="至少 6 位">
-      <button onclick="doRegister()">注册</button>
+
+    <!-- 注册 -->
+    <div x-show="tab==='register'" x-cloak>
+      <label class="label py-1"><span class="label-text">邮箱</span></label>
+      <div class="flex gap-2">
+        <input class="input input-bordered w-full" id="regEmail" type="text" placeholder="your@example.com">
+        <button class="btn btn-outline btn-primary whitespace-nowrap" onclick="sendCode('register')">发送验证码</button>
+      </div>
+      <label class="label py-1"><span class="label-text">验证码</span></label>
+      <input class="input input-bordered w-full" id="regCode" type="text" placeholder="6 位验证码">
+      <label class="label py-1"><span class="label-text">密码</span></label>
+      <input class="input input-bordered w-full" id="regPassword" type="password" placeholder="至少 6 位">
+      <button class="btn btn-primary mt-3" onclick="doRegister()">注册</button>
+    </div>
+
+    <!-- 找回密码 -->
+    <div x-show="tab==='forgot'" x-cloak>
+      <label class="label py-1"><span class="label-text">邮箱</span></label>
+      <div class="flex gap-2">
+        <input class="input input-bordered w-full" id="forgotEmail" type="text" placeholder="your@example.com">
+        <button class="btn btn-outline btn-primary whitespace-nowrap" onclick="sendCode('reset_password')">发送验证码</button>
+      </div>
+      <label class="label py-1"><span class="label-text">验证码</span></label>
+      <input class="input input-bordered w-full" id="forgotCode" type="text" placeholder="6 位验证码">
+      <label class="label py-1"><span class="label-text">新密码</span></label>
+      <input class="input input-bordered w-full" id="forgotPassword" type="password" placeholder="至少 6 位">
+      <button class="btn btn-primary mt-3" onclick="doResetPassword()">重置密码</button>
+      <div class="flex justify-end mt-1">
+        <a class="link link-primary text-sm" @click="tab='login'">返回登录</a>
+      </div>
     </div>
   </section>
 
   <!-- 已登录 -->
-  <section id="appView" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
-    <!-- 1. 租户 -->
-    <section class="card">
-      <h2><span class="step">1</span>选择或创建租户（组织）</h2>
-      <div id="tenantList" class="tenant-list"></div>
-      <div class="row">
-        <div style="flex:1;">
-          <label>公司名</label>
-          <input id="tenantName" placeholder="我的公司">
+  <section id="appView" class="hidden flex flex-col gap-4">
+
+    <section class="card bg-base-100 border border-base-300 shadow-sm">
+      <h2 class="card-title mb-3"><span class="step">1</span>选择或创建租户（组织）</h2>
+      <div id="tenantList" class="flex gap-2 flex-wrap mb-3"></div>
+      <div class="flex gap-3 flex-wrap items-end">
+        <div class="flex-1 min-w-[180px]">
+          <label class="label py-1"><span class="label-text">公司名</span></label>
+          <input class="input input-bordered w-full" id="tenantName" placeholder="我的公司">
         </div>
-        <div style="flex:1;">
-          <label>唯一标识 slug</label>
-          <input id="tenantSlug" placeholder="myco">
+        <div class="flex-1 min-w-[180px]">
+          <label class="label py-1"><span class="label-text">唯一标识 slug</span></label>
+          <input class="input input-bordered w-full" id="tenantSlug" placeholder="myco">
         </div>
-        <div style="align-self:flex-end;">
-          <button onclick="createTenant()">创建租户</button>
-        </div>
+        <button class="btn btn-primary" onclick="createTenant()">创建租户</button>
       </div>
     </section>
 
-    <!-- 2. 套餐 + 配额 -->
-    <section class="card">
-      <h2><span class="step">2</span>当前套餐与配额</h2>
+    <section class="card bg-base-100 border border-base-300 shadow-sm">
+      <h2 class="card-title mb-3"><span class="step">2</span>当前套餐与配额</h2>
       <div id="usageInfo" class="hint">尚未订阅任何套餐</div>
       <div class="usage-bar hidden" id="usageBar"><div class="fill" id="usageFill"></div></div>
     </section>
 
-    <!-- 3. 订阅 -->
-    <section class="card">
-      <h2><span class="step">3</span>订阅套餐</h2>
-      <div class="plan-cards" id="planCards"></div>
-      <div style="margin-top:14px;">
-        <button id="subscribeBtn" onclick="subscribe()">订阅所选套餐</button>
-        <span class="hint" style="margin-left:10px;">支付为模拟，点击后自动"支付成功"并回调发额</span>
+    <section class="card bg-base-100 border border-base-300 shadow-sm">
+      <h2 class="card-title mb-3"><span class="step">3</span>订阅套餐</h2>
+      <div class="flex gap-3 flex-wrap" id="planCards"></div>
+      <div class="mt-4 flex items-center gap-3">
+        <button class="btn btn-primary" id="subscribeBtn" onclick="subscribe()">订阅所选套餐</button>
+        <span class="hint">支付为模拟，点击后自动"支付成功"并回调发额</span>
       </div>
     </section>
 
-    <!-- 4. 使用服务 -->
-    <section class="card">
-      <h2><span class="step">4</span>使用服务（消耗配额）</h2>
+    <section class="card bg-base-100 border border-base-300 shadow-sm">
+      <h2 class="card-title mb-3"><span class="step">4</span>使用服务（消耗配额）</h2>
       <p class="hint">每次点击模拟"调用一次核心功能"，消耗 1 个配额。免费版仅 3 次，耗尽后会被服务端拒绝（403）。</p>
-      <button id="consumeBtn" onclick="consume()" disabled>调用一次服务</button>
+      <button class="btn btn-primary" id="consumeBtn" onclick="consume()" disabled>调用一次服务</button>
       <div class="toast" id="appToast" style="margin-top:12px;"></div>
     </section>
   </section>
 
-  <!-- 日志 -->
-  <section class="card logcard">
-    <h2><span class="step">▸</span>请求日志（看每一步怎么衔接）</h2>
-    <pre id="log"></pre>
-  </section>
 </main>
 
 <script>
   const state = { token: localStorage.getItem('token') || '', email: localStorage.getItem('email') || '', tenants: [], tenantId: null, plan: 'free' };
 
   function log(msg) {
-    const el = document.getElementById('log');
-    const t = new Date().toLocaleTimeString('zh-CN', { hour12: false });
-    el.textContent = '[' + t + '] ' + msg + '\n' + el.textContent;
+    console.log('[SaaS]', msg);
   }
 
   function showToast(id, text, ok) {
@@ -220,7 +170,6 @@
     });
     const text = await res.text();
     let data; try { data = JSON.parse(text); } catch (e) { data = text; }
-    log((method === 'GET' ? 'GET  ' : method) + ' ' + path + '  →  ' + res.status);
     if (!res.ok) {
       const detail = (data && data.detail) ? data.detail : (typeof data === 'string' ? data : '请求失败');
       throw new Error(detail);
@@ -228,20 +177,42 @@
     return data;
   }
 
-  function switchTab(tab) {
-    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
-    document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
-    document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
+  async function sendCode(purpose) {
     clearToast('authToast');
+    const email = (purpose === 'register'
+      ? document.getElementById('regEmail')
+      : document.getElementById('forgotEmail')).value.trim();
+    if (!email) { showToast('authToast', '请先填写邮箱', false); return; }
+    try {
+      const r = await api('/auth/send-code', { method: 'POST', body: { email, purpose } });
+      if (r.dev_code) {
+        showToast('authToast', '验证码（开发模式）：' + r.dev_code, true);
+      } else {
+        showToast('authToast', '验证码已发送，请查收邮件', true);
+      }
+    } catch (e) { showToast('authToast', e.message, false); }
   }
 
   async function doRegister() {
     clearToast('authToast');
     const email = document.getElementById('regEmail').value.trim();
     const password = document.getElementById('regPassword').value;
+    const code = document.getElementById('regCode').value.trim();
     try {
-      const u = await api('/auth/register', { method: 'POST', body: { email, password } });
+      const u = await api('/auth/register', { method: 'POST', body: { email, password, code } });
       showToast('authToast', '注册成功：' + u.email + '，请切换到登录', true);
+      document.getElementById('loginEmail').value = email;
+    } catch (e) { showToast('authToast', e.message, false); }
+  }
+
+  async function doResetPassword() {
+    clearToast('authToast');
+    const email = document.getElementById('forgotEmail').value.trim();
+    const code = document.getElementById('forgotCode').value.trim();
+    const password = document.getElementById('forgotPassword').value;
+    try {
+      await api('/auth/reset-password', { method: 'POST', body: { email, code, new_password: password } });
+      showToast('authToast', '密码已重置，请切换到登录', true);
       document.getElementById('loginEmail').value = email;
     } catch (e) { showToast('authToast', e.message, false); }
   }
@@ -265,14 +236,13 @@
     document.getElementById('authView').classList.remove('hidden');
     document.getElementById('appView').classList.add('hidden');
     document.getElementById('userArea').innerHTML = '';
-    log('已退出登录');
   }
 
   async function enterApp() {
     try {
       const me = await api('/auth/me');
       document.getElementById('userArea').innerHTML =
-        '<span>' + me.email + '</span><button class="ghost" onclick="logout()">退出</button>';
+        '<span class="text-sm opacity-70">' + me.email + '</span><button class="btn btn-ghost btn-sm" onclick="logout()">退出</button>';
       document.getElementById('authView').classList.add('hidden');
       document.getElementById('appView').classList.remove('hidden');
       await loadTenants();
@@ -312,7 +282,6 @@
     if (!name || !slug) { showToast('appToast', '请填写公司名和 slug', false); return; }
     try {
       const t = await api('/tenants', { method: 'POST', body: { name, slug } });
-      log('创建租户成功，id=' + t.id + '，角色=' + t.role);
       document.getElementById('tenantName').value = ''; document.getElementById('tenantSlug').value = '';
       await loadTenants();
     } catch (e) { showToast('appToast', e.message, false); }
@@ -353,8 +322,9 @@
     wrap.innerHTML = '';
     plans.forEach(p => {
       const d = document.createElement('div');
-      d.className = 'plan' + (state.plan === p.code ? ' active' : '');
-      d.innerHTML = '<div class="name">' + p.name + '</div><div class="price">' + p.price + '</div><div class="desc">' + p.desc + '</div>';
+      d.className = 'flex-1 min-w-[180px] rounded-box border p-4 cursor-pointer transition ' +
+        (state.plan === p.code ? 'border-primary bg-primary/5' : 'border-base-300');
+      d.innerHTML = '<div class="font-semibold">' + p.name + '</div><div class="text-2xl font-semibold text-primary my-1">' + p.price + '</div><div class="text-sm opacity-60">' + p.desc + '</div>';
       d.onclick = () => { state.plan = p.code; renderPlans(); };
       wrap.appendChild(d);
     });
@@ -364,9 +334,7 @@
     if (!state.tenantId) { showToast('appToast', '请先选择或创建租户', false); return; }
     try {
       const o = await api('/subscriptions/orders', { method: 'POST', body: { tenant_id: state.tenantId, plan_code: state.plan } });
-      log('下单成功，订单 ' + o.status + '，金额 ' + o.amount_cents + ' 分');
       if (o.pay_url.indexOf('http') === 0) {
-        log('跳转到 PayPal 收银台：' + o.pay_url);
         window.location.href = o.pay_url;
       } else {
         const paid = await api(o.pay_url, { method: 'POST' });
@@ -390,7 +358,6 @@
 
   // 初始化
   renderPlans();
-  log('页面已加载，后端地址 http://127.0.0.1:8000');
   if (state.token) { enterApp(); }
 </script>
 </body>

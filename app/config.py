@@ -35,16 +35,25 @@ class Settings:
     # 沙盒凭证作为默认值兜底（确保云端部署后无需 .env 也能用）；生产换环境变量
     PAYPAL_MODE: str = os.getenv("PAYPAL_MODE", "sandbox")
     PAYPAL_CLIENT_ID: str = os.getenv(
-        "PAYPAL_CLIENT_ID", "gUP-bvyOzDApw-rWdAmV-9a4PpMd7CtBA5PVQT1jg"
+        "PAYPAL_CLIENT_ID", "BAAHlkL3acR9OjFKRe7cJKNna4CpWH3MUHpG-pOYCgUP-bvyOzDApw-rWdAmV-9a4PpMd7CtBA5PVQT1jg"
     )
     PAYPAL_CLIENT_SECRET: str = os.getenv(
         "PAYPAL_CLIENT_SECRET",
-        "ED_jIuFRyNAZq8ouQ_DtCMQ1qqjupceXY-lyGdQmivIerI8tUpjxxMtfr9FUuJfBkiHGLk7stfmebTq",
+        "ED_jIuFRyNAZq8ou0q_DtCMQ1qqjupceYX-lyGdQmiv1erl8tUpjxxMtfR9FUuJfBkiHGkL7stfmebTq",
     )
     # 在 PayPal 开发者后台添加 Webhook 后拿到的 ID（用于验签）
     PAYPAL_WEBHOOK_ID: str = os.getenv("PAYPAL_WEBHOOK_ID", "")
     # 公网回调地址（沙盒模式下 PayPal 回调/webhook 用它），例如 https://xxx.ngrok-free.app
     PUBLIC_BASE_URL: str = os.getenv("PUBLIC_BASE_URL", "http://127.0.0.1:8000")
+
+    # ---- 邮件（邮箱验证码 / 找回密码） ----
+    # 模式：dev=开发模式（验证码打印日志并返回，不真发邮件，默认）；smtp=真实发邮件
+    MAIL_MODE: str = os.getenv("MAIL_MODE", "dev")
+    SMTP_HOST: str = os.getenv("SMTP_HOST", "")
+    SMTP_PORT: int = int(os.getenv("SMTP_PORT", "587"))
+    SMTP_USER: str = os.getenv("SMTP_USER", "")
+    SMTP_PASSWORD: str = os.getenv("SMTP_PASSWORD", "")
+    SMTP_FROM: str = os.getenv("SMTP_FROM", "")
 
 
 settings = Settings()

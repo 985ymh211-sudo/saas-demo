@@ -11,6 +11,22 @@ from pydantic import BaseModel, Field
 class RegisterIn(BaseModel):
     email: str
     password: str = Field(min_length=6, max_length=128)
+    code: str  # 邮箱验证码
+
+
+class SendCodeIn(BaseModel):
+    email: str
+    purpose: str = "register"  # register / reset_password
+
+
+class ForgotPasswordIn(BaseModel):
+    email: str
+
+
+class ResetPasswordIn(BaseModel):
+    email: str
+    code: str
+    new_password: str = Field(min_length=6, max_length=128)
 
 
 class LoginIn(BaseModel):
