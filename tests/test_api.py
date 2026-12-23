@@ -42,7 +42,59 @@ def test_docs_page_csp_allows_swagger_assets(client):
 
 
 def test_health(client):
-    assert client.get("/health").json() == {"status": "ok"}
+    data = client.get("/health").json()
+    assert data["status"] == "ok"
+    features = data["features"]
+    assert features["smart_quality"] is True
+    assert features["pro_api"] is True
+    assert features["avif"] in (True, False)  # 真实探测结果
+    assert "version" in data
+    assert "PNG" in data["output_formats"] and "JPEG" in data["output_formats"]
+    assert "ICO" in data["input_formats"]
+
+
+def test_health_hides_avif_when_encoder_unavailable(client, monkeypatch):
+    """AVIF 探测失败时 /health 应报告 avif=false，且输出格式里不再出现 AVIF。"""
+    monkeypatch.setattr("app.main.is_avif_available", lambda: False)
+    data = client.get("/health").json()
+    assert data["features"]["avif"] is False
+    assert "AVIF" not in data["output_formats"]
+
+
+def test_smart_quality_api_headers(client):
+    """自动质量 / 目标大小：返回实际质量与是否达标。"""
+    res = upload(client, png_bytes(), target_format="WEBP", quality_mode="auto")
+    assert res.status_code == 200
+    assert res.headers["x-auto-quality"] == "1"
+    assert 1 <= int(res.headers["x-quality"]) <= 100
+    assert "x-target-met" not in res.headers
+
+    res2 = upload(client, png_bytes(), target_format="WEBP", target_kb="4")
+    assert res2.status_code == 200
+    assert res2.headers["x-auto-quality"] == "1"
+    assert res2.headers["x-target-met"] in ("0", "1")
+
+
+def test_target_kb_validation(client):
+    res = upload(client, png_bytes(), target_format="WEBP", target_kb="0")
+    assert res.status_code == 422
+    res = upload(client, png_bytes(), target_format="WEBP", target_kb="99999999")
+    assert res.status_code == 422
+
+
+def test_invalid_quality_mode(client):
+    res = upload(client, png_bytes(), target_format="WEBP", quality_mode="ultra")
+    assert res.status_code == 400
+    assert "质量模式" in res.json()["detail"]
+
+
+def test_ico_input_accepted(client):
+    buf = io.BytesIO()
+    Image.new("RGBA", (32, 32), (10, 20, 30, 200)).save(buf, "ICO", sizes=[(16, 16), (32, 32)])
+    res = upload(client, buf.getvalue(), name="icon.ico", mime="image/x-icon", target_format="PNG")
+    assert res.status_code == 200
+    assert res.headers["x-output-format"] == "PNG"
+    assert Image.open(io.BytesIO(res.content)).format == "PNG"
 
 
 def test_legacy_routes_removed(client):

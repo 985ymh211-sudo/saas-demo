@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>图片压缩工具 · 在线压缩 JPG/PNG/WebP/AVIF，免费且不保存图片</title>
-<meta name="description" content="免费在线图片压缩与格式转换工具：支持 JPG、PNG、WebP、AVIF 互转，保留透明通道与色彩配置，可批量压缩、等比缩放。图片仅在内存中处理，不保存、不记录，无需注册。">
+<title>图片压缩工具 · 在线压缩 JPG/PNG/WebP/AVIF/ICO，免费且不保存图片</title>
+<meta name="description" content="免费在线图片压缩与格式转换工具：支持 JPG、PNG、WebP、AVIF、ICO 互转，保留透明通道与色彩配置，可批量压缩、智能压缩、等比缩放。图片仅在内存中处理，不保存、不记录，无需注册。">
 <meta property="og:title" content="图片压缩工具 · 免费在线压缩与格式转换">
 <meta property="og:description" content="支持 JPG / PNG / WebP / AVIF，保留透明通道，批量处理与打包下载。图片不保存、不记录。">
 <meta property="og:type" content="website">
@@ -197,6 +197,46 @@
   .field input[type="range"]:disabled { cursor: not-allowed; opacity: .5; }
   .field-hint { margin: 0; font-size: 12px; color: var(--text-3); min-height: 18px; }
   .field.is-disabled label { color: var(--text-3); }
+
+  /* ---------- 智能压缩 ---------- */
+  .smart-row {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .switch {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 600; color: var(--text-2);
+    cursor: pointer; user-select: none;
+  }
+  .switch input {
+    appearance: none; -webkit-appearance: none;
+    width: 36px; height: 20px; margin: 0; border-radius: 999px;
+    background: #d1d5db; position: relative; cursor: pointer;
+    transition: background .15s;
+  }
+  .switch input::after {
+    content: ''; position: absolute; top: 2px; left: 2px;
+    width: 16px; height: 16px; border-radius: 50%; background: #fff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .25);
+    transition: transform .15s;
+  }
+  .switch input:checked { background: var(--primary); }
+  .switch input:checked::after { transform: translateX(16px); }
+  .switch input:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(79, 70, 229, .3); }
+  .switch input:disabled { opacity: .5; cursor: not-allowed; }
+  .target-input {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; color: var(--text-2);
+  }
+  .target-input input {
+    width: 96px; height: 32px; padding: 0 8px;
+    border: 1px solid var(--border-strong); border-radius: 8px;
+    background: #fff; font-size: 13px; outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .target-input input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, .15); }
+  .target-input input:disabled { background: #f9fafb; color: var(--text-3); cursor: not-allowed; }
+  .smart-hint { margin: 0; font-size: 12px; color: var(--text-3); }
 
   .actions-row { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
   .stale-hint {
@@ -473,6 +513,32 @@
   .pro-active-box p { margin: 0; }
   .pro-active-box p + p { margin-top: 4px; color: #047857; font-size: 12.5px; }
 
+  /* ---------- Pro API Key ---------- */
+  .api-box {
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px;
+    background: #fbfbff;
+  }
+  .api-box h4 { margin: 0; font-size: 13px; font-weight: 700; }
+  .api-desc { margin: 0; font-size: 12.5px; color: var(--text-2); line-height: 1.6; }
+  .api-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .api-actions .btn { height: 34px; padding: 0 12px; font-size: 13px; }
+  .api-key-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .api-key-value {
+    flex: 1; min-width: 0; height: 34px; padding: 0 10px;
+    display: flex; align-items: center;
+    border: 1px solid var(--border-strong); border-radius: 8px; background: #fff;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 12.5px; word-break: break-all;
+  }
+  .api-secret {
+    padding: 8px 10px; border-radius: 8px; border: 1px dashed #a7f3d0;
+    background: var(--success-soft); color: #065f46;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 12.5px; word-break: break-all; line-height: 1.55;
+  }
+  .api-endpoint { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 12px; color: var(--text-2); }
+
   /* ---------- 响应式 ---------- */
   @media (max-width: 720px) {
     .features { grid-template-columns: 1fr; }
@@ -525,7 +591,7 @@
 <main class="container">
   <section class="hero">
     <h1>把图片压小，清晰依旧</h1>
-    <p>在线压缩与格式转换：支持 JPG / PNG / WebP / AVIF，保留透明通道与色彩配置，可批量处理、等比缩放。</p>
+    <p>在线压缩与格式转换：支持 JPG / PNG / WebP / AVIF / ICO，保留透明通道与色彩配置，可批量处理、等比缩放、智能压缩。</p>
   </section>
 
   <section class="card" aria-labelledby="toolTitle">
@@ -537,8 +603,8 @@
       </div>
       <p class="drop-title" id="dropTitle"></p>
       <p class="drop-sub">也可以直接粘贴截图（Ctrl / ⌘ + V）</p>
-      <p id="dropMeta" class="drop-meta">支持 JPG / PNG / WebP / AVIF / GIF / BMP / TIFF · 单张最大 25MB · 免费每次最多 3 张</p>
-      <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp,image/tiff,.jpg,.jpeg,.png,.webp,.avif,.gif,.bmp,.tif,.tiff" multiple class="sr-only" tabindex="-1">
+      <p id="dropMeta" class="drop-meta">支持 JPG / PNG / WebP / AVIF / ICO / GIF / BMP / TIFF · 单张最大 25MB · 免费每次最多 3 张</p>
+      <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp,image/tiff,image/x-icon,.jpg,.jpeg,.png,.webp,.avif,.gif,.bmp,.tif,.tiff,.ico" multiple class="sr-only" tabindex="-1">
     </div>
 
     <div id="filePanel" class="file-panel" hidden>
@@ -557,9 +623,9 @@
           <option value="WEBP">WebP（体积更小）</option>
           <option value="JPEG">JPEG（兼容性好）</option>
           <option value="PNG">PNG（无损）</option>
-          <option value="AVIF">AVIF（最小，较慢）</option>
+          <option id="avifOption" value="AVIF">AVIF（最小，较慢）</option>
         </select>
-        <p class="field-hint">GIF / BMP / TIFF 转 WebP</p>
+        <p class="field-hint">GIF / BMP / TIFF / ICO 转 WebP</p>
       </div>
       <div class="field" id="qualityField">
         <label for="qualityRange">质量 <output id="qualityValue" for="qualityRange">80</output></label>
@@ -571,6 +637,18 @@
         <input type="number" id="maxWidthInput" min="16" max="16384" step="1" inputmode="numeric" placeholder="不缩放">
         <p class="field-hint">留空不缩放；只缩小，不放大</p>
       </div>
+    </div>
+
+    <div class="smart-row">
+      <label class="switch" title="按目标体积或画质阈值自动选择最合适的质量">
+        <input type="checkbox" id="smartToggle">
+        <span>智能压缩</span>
+      </label>
+      <label class="target-input" for="targetKbInput">
+        <span>目标大小（KB，可选）</span>
+        <input type="number" id="targetKbInput" min="1" max="50000" step="1" inputmode="numeric" placeholder="自动" disabled>
+      </label>
+      <p class="smart-hint" id="smartHint">开启后自动选择画质；填写目标大小则尽量压到该体积以内</p>
     </div>
 
     <div class="actions-row">
@@ -596,6 +674,8 @@
     <div class="feature"><strong>图片不落盘</strong><span>只在服务器内存中处理，不保存、不记录、不分享</span></div>
     <div class="feature"><strong>透明通道不丢失</strong><span>PNG 转 WebP / AVIF 保留透明底，转 JPG 自动垫白</span></div>
     <div class="feature"><strong>方向不跑偏，隐私更干净</strong><span>自动按 EXIF 旋转，并清除 GPS 等元数据</span></div>
+    <div class="feature"><strong>智能压缩</strong><span>自动选择最优画质，或按目标体积二分查找最小可行体积</span></div>
+    <div class="feature"><strong>更多格式</strong><span>支持 ICO 图标与 AVIF 输出；AVIF 不可用时自动隐藏</span></div>
   </section>
 </main>
 
@@ -644,6 +724,22 @@
     </div>
     <div class="pro-body">
       <div id="proActive" class="pro-active-box" hidden></div>
+      <div id="apiBox" class="api-box" hidden>
+        <h4>开发者 API（Pro 专属）</h4>
+        <p class="api-desc">生成 API Key 后，可在自己的脚本 / 应用里调用压缩接口：<span class="api-endpoint">POST /api/v1/compress</span>。Key 仅在生成时显示一次。</p>
+        <div id="apiKeyRow" class="api-key-row" hidden>
+          <span id="apiKeyValue" class="api-key-value"></span>
+          <button type="button" id="copyApiKeyBtn" class="btn btn-sm">复制</button>
+          <button type="button" id="rotateApiKeyBtn" class="btn btn-sm">轮换 Key</button>
+          <button type="button" id="revokeApiKeyBtn" class="btn btn-sm btn-ghost">撤销</button>
+        </div>
+        <div id="apiSecret" class="api-secret" hidden></div>
+        <div id="apiActions" class="api-actions">
+          <button type="button" id="createApiKeyBtn" class="btn btn-sm btn-primary">生成 API Key</button>
+          <a class="btn btn-sm" href="/docs#/Pro%20%E5%BC%80%E5%8F%91%E8%80%85%20API" target="_blank" rel="noopener">查看 API 文档</a>
+        </div>
+        <p id="apiMsg" class="code-error" role="status" aria-live="polite"></p>
+      </div>
       <div id="proUpgrade" class="pro-body">
         <ul id="proBenefits" class="pro-benefits"></ul>
         <div class="price-grid">
@@ -687,7 +783,7 @@
   const CONCURRENCY = 3;
   const MAX_WIDTH_MIN = 16;
   const MAX_WIDTH_MAX = 16384;
-  const ACCEPT_EXT = /\.(jpe?g|png|webp|avif|gif|bmp|tiff?)$/i;
+  const ACCEPT_EXT = /\.(jpe?g|png|webp|avif|gif|bmp|tiff?|ico|heic|heif)$/i;
   const DEFAULT_UPGRADE = {
     paypal_link: 'https://www.paypal.com/paypalme/yourname',
     paypal_lifetime_link: 'https://www.paypal.com/paypalme/yourname',
@@ -699,6 +795,7 @@
       '无限张数：不再受每日免费额度限制',
       '大图处理：单张像素上限提升至 1 亿像素',
       '批量处理：一次最多处理 30 张（免费版 3 张）',
+      '开发者 API：生成 API Key 调用 /api/v1/compress',
       '原有能力全部保留：透明通道、EXIF 方向修正、ICC 色彩、隐私剥离',
     ],
   };
@@ -714,10 +811,14 @@
   const fileList = $('fileList');
   const clearBtn = $('clearBtn');
   const formatSelect = $('formatSelect');
+  const avifOption = $('avifOption');
   const qualityField = $('qualityField');
   const qualityRange = $('qualityRange');
   const qualityValue = $('qualityValue');
   const qualityHint = $('qualityHint');
+  const smartToggle = $('smartToggle');
+  const targetKbInput = $('targetKbInput');
+  const smartHint = $('smartHint');
   const maxWidthInput = $('maxWidthInput');
   const processBtn = $('processBtn');
   const cancelBtn = $('cancelBtn');
@@ -751,6 +852,16 @@
   const proLead = $('proLead');
   const proClose = $('proClose');
   const proActive = $('proActive');
+  const apiBox = $('apiBox');
+  const apiKeyRow = $('apiKeyRow');
+  const apiKeyValue = $('apiKeyValue');
+  const createApiKeyBtn = $('createApiKeyBtn');
+  const copyApiKeyBtn = $('copyApiKeyBtn');
+  const rotateApiKeyBtn = $('rotateApiKeyBtn');
+  const revokeApiKeyBtn = $('revokeApiKeyBtn');
+  const apiSecret = $('apiSecret');
+  const apiActions = $('apiActions');
+  const apiMsg = $('apiMsg');
   const proUpgrade = $('proUpgrade');
   const proBenefits = $('proBenefits');
   const priceMonthly = $('priceMonthly');
@@ -773,6 +884,8 @@
     quotaBlocked: false,
     proModalTrigger: null,
     proModalReason: 'manual',
+    health: null,
+    apiSecretVisible: '',
   };
 
   // ---------- 小工具 ----------
@@ -812,10 +925,14 @@
   }
 
   function currentOptions() {
+    const smart = smartToggle.checked;
+    const targetRaw = targetKbInput.value.trim();
     return {
       format: formatSelect.value,
       quality: qualityRange.value,
       maxWidth: maxWidthInput.value.trim(),
+      smart,
+      targetKb: smart ? targetRaw : '',
     };
   }
 
@@ -830,6 +947,15 @@
 
   function maxWidthLimit() {
     return (state.usage && state.usage.limits && state.usage.limits.max_width_limit) || MAX_WIDTH_MAX;
+  }
+
+  function maxTargetKb() {
+    return (state.usage && state.usage.limits && state.usage.limits.max_target_kb) || 50000;
+  }
+
+  function avifAvailable() {
+    if (!state.health || !state.health.features) return true;  // 未知时保持显示，后端会兜底报错
+    return !!state.health.features.avif;
   }
 
   function isPro() {
@@ -911,8 +1037,33 @@
     const mb = maxFileMb();
     const limit = batchLimit();
     const tail = isPro() ? `最多 ${limit} 张` : `免费每次最多 ${limit} 张`;
-    dropMeta.textContent = `支持 JPG / PNG / WebP / AVIF / GIF / BMP / TIFF · 单张最大 ${mb}MB · ${tail}`;
+    dropMeta.textContent = `支持 JPG / PNG / WebP / AVIF / ICO / GIF / BMP / TIFF · 单张最大 ${mb}MB · ${tail}`;
     if (footerLimit) footerLimit.textContent = String(mb);
+  }
+
+  function applyHealth(data) {
+    if (!data || typeof data !== 'object' || !data.features) return;
+    state.health = data;
+    renderFormatAvailability();
+  }
+
+  function renderFormatAvailability() {
+    const ok = avifAvailable();
+    document.querySelectorAll('option[value="AVIF"]').forEach((node) => {
+      node.hidden = !ok;
+      node.disabled = !ok;
+    });
+    if (!ok && formatSelect.value === 'AVIF') formatSelect.value = 'AUTO';
+  }
+
+  async function refreshHealth() {
+    try {
+      const res = await fetch('/health', { cache: 'no-store' });
+      if (!res.ok) return;
+      applyHealth(await res.json());
+    } catch (_) {
+      // 探测失败时保持默认（显示 AVIF，后端会兜底）
+    }
   }
 
   function applyUsage(data) {
@@ -938,6 +1089,105 @@
     codeMsg.classList.toggle('ok', !!ok);
   }
 
+  // ---------- Pro 开发者 API Key ----------
+  function setApiMsg(message, ok = false) {
+    apiMsg.textContent = message || '';
+    apiMsg.classList.toggle('ok', !!ok);
+  }
+
+  function renderApiSection() {
+    const enabled = !(state.usage && state.usage.api && state.usage.api.enabled === false);
+    apiBox.hidden = !(isPro() && enabled);
+    if (apiBox.hidden) return;
+
+    const api = (state.usage && state.usage.api) || {};
+    const prefix = api.key_prefix || null;
+    if (prefix) {
+      apiKeyRow.hidden = false;
+      apiKeyValue.textContent = `${prefix}…`;
+      createApiKeyBtn.hidden = true;
+      rotateApiKeyBtn.hidden = false;
+      revokeApiKeyBtn.hidden = false;
+    } else {
+      apiKeyRow.hidden = true;
+      createApiKeyBtn.hidden = false;
+      rotateApiKeyBtn.hidden = true;
+      revokeApiKeyBtn.hidden = true;
+    }
+
+    if (state.apiSecretVisible) {
+      apiSecret.hidden = false;
+      apiSecret.textContent = `新 API Key（只显示这一次，请立即保存）：${state.apiSecretVisible}`;
+    } else {
+      apiSecret.hidden = true;
+      apiSecret.textContent = '';
+    }
+  }
+
+  async function apiKeyRequest(method, body) {
+    const init = { method, cache: 'no-store' };
+    if (body !== undefined) {
+      init.headers = { 'Content-Type': 'application/json' };
+      init.body = JSON.stringify(body);
+    }
+    const res = await fetch('/api/keys', init);
+    let data = null;
+    try { data = await res.json(); } catch (_) { /* 非 JSON 响应 */ }
+    if (!res.ok) {
+      const detail = data && typeof data.detail === 'string' ? data.detail : `操作失败（HTTP ${res.status}）`;
+      throw new Error(detail);
+    }
+    return data;
+  }
+
+  function setApiButtonsDisabled(disabled) {
+    [createApiKeyBtn, rotateApiKeyBtn, revokeApiKeyBtn].forEach((btn) => { btn.disabled = disabled; });
+  }
+
+  async function createApiKey(rotate) {
+    setApiMsg('');
+    setApiButtonsDisabled(true);
+    try {
+      const data = await apiKeyRequest('POST', { rotate: !!rotate });
+      state.apiSecretVisible = data.api_key || '';
+      if (data.api_key) await refreshUsage();
+      else renderProModal();
+      setApiMsg(rotate ? '已轮换，旧 Key 立即失效' : '已生成 API Key', true);
+    } catch (err) {
+      setApiMsg((err && err.message) || '生成失败，请稍后重试');
+    } finally {
+      setApiButtonsDisabled(false);
+    }
+  }
+
+  async function revokeApiKey() {
+    if (!window.confirm('确定撤销当前 API Key 吗？撤销后使用该 Key 的脚本将无法继续调用。')) return;
+    setApiMsg('');
+    setApiButtonsDisabled(true);
+    try {
+      await apiKeyRequest('DELETE');
+      state.apiSecretVisible = '';
+      await refreshUsage();
+      renderProModal();
+      setApiMsg('已撤销 API Key', true);
+    } catch (err) {
+      setApiMsg((err && err.message) || '撤销失败，请稍后重试');
+    } finally {
+      setApiButtonsDisabled(false);
+    }
+  }
+
+  async function copyApiKey() {
+    if (!state.apiSecretVisible) return;
+    try {
+      await navigator.clipboard.writeText(state.apiSecretVisible);
+      setApiMsg('已复制到剪贴板', true);
+    } catch (_) {
+      // 剪贴板不可用（如非 HTTPS）时提示手动复制
+      setApiMsg('复制失败，请长按 / 选中上方明文手动复制');
+    }
+  }
+
   function renderProModal() {
     const usage = state.usage;
     const pro = usage && usage.pro;
@@ -956,18 +1206,21 @@
           h('strong', { text: `${planLabel} 已生效` }),
           `：无限张数 · 最高 ${pixels} · 一次最多 ${batch} 张`
         ),
+        h('p', { text: '开发者 API 已启用：可生成 API Key 调用 /api/v1/compress。' }),
       ];
       if (pro && pro.expires_at) {
-        lines.push(h('p', { text: `有效期至 ${formatDateTime(pro.expires_at)}，到期后自动回到免费额度。` }));
+        lines.push(h('p', { text: `有效期至 ${formatDateTime(pro.expires_at)}，到期后自动回到免费额度，API Key 同步失效。` }));
       } else {
         lines.push(h('p', { text: '永久有效，无需续费。' }));
       }
       proActive.replaceChildren(...lines);
+      renderApiSection();
       return;
     }
 
     proActive.hidden = true;
     proUpgrade.hidden = false;
+    apiBox.hidden = true;
     const limit = usage ? usage.free_daily_limit : null;
     if (state.proModalReason === 'quota' && limit != null) {
       proTitle.textContent = '今日免费额度已用完';
@@ -998,7 +1251,11 @@
 
   function openProModal(reason = 'manual') {
     state.proModalReason = reason;
-    if (proModal.hidden) state.proModalTrigger = document.activeElement;
+    if (proModal.hidden) {
+      state.proModalTrigger = document.activeElement;
+      state.apiSecretVisible = '';
+      setApiMsg('');
+    }
     renderProModal();
     if (reason === 'quota') setCodeMsg('');
     proModal.hidden = false;
@@ -1009,6 +1266,7 @@
   function closeProModal() {
     if (proModal.hidden) return;
     proModal.hidden = true;
+    state.apiSecretVisible = '';
     syncBodyScroll();
     const trigger = state.proModalTrigger;
     state.proModalTrigger = null;
@@ -1099,6 +1357,10 @@
         width: 0,
         height: 0,
         error: '',
+        usedQuality: 0,
+        autoQuality: false,
+        note: '',
+        targetMet: null,
       });
       added++;
     }
@@ -1125,7 +1387,11 @@
   function invalidateResults() {
     revokeResultUrls();
     for (const it of state.items) {
-      Object.assign(it, { status: 'pending', resultBlob: null, resultName: '', resultFormat: '', width: 0, height: 0, error: '' });
+      Object.assign(it, {
+        status: 'pending', resultBlob: null, resultName: '', resultFormat: '',
+        width: 0, height: 0, error: '', usedQuality: 0, autoQuality: false,
+        note: '', targetMet: null,
+      });
     }
     state.lastRunKey = null;
   }
@@ -1207,8 +1473,12 @@
         `${formatSize(before)} → ${formatSize(after)}`,
         badge,
         h('span', { class: 'tag', text: item.resultFormat }),
-        item.width ? `${item.width}×${item.height}` : null
+        item.width ? `${item.width}×${item.height}` : null,
+        item.autoQuality && item.usedQuality ? h('span', { class: 'badge badge-neutral', text: `自动质量 ${item.usedQuality}` }) : null
       );
+      if (item.note) {
+        return h('div', {}, meta, h('div', { class: 'field-hint', text: item.note }));
+      }
       return meta;
     }
     return h('div', { class: 'result-meta', text: '等待处理' });
@@ -1271,11 +1541,28 @@
   function syncQualityUi() {
     const isPng = formatSelect.value === 'PNG';
     const running = state.running;
-    qualityRange.disabled = running || isPng;
-    qualityField.classList.toggle('is-disabled', isPng);
-    if (isPng) qualityHint.textContent = 'PNG 为无损压缩，质量参数不生效';
-    else if (formatSelect.value === 'AUTO') qualityHint.textContent = '仅对 JPG / WebP / AVIF 生效；PNG 无损';
-    else qualityHint.textContent = '数值越低体积越小，画质损失越多';
+    const smart = smartToggle.checked;
+    // 智能压缩模式下质量滑块不再直接生效（由服务端自动选质量 / 目标大小）
+    qualityRange.disabled = running || isPng || smart;
+    qualityField.classList.toggle('is-disabled', isPng || smart);
+    targetKbInput.disabled = running || !smart;
+    targetKbInput.max = String(maxTargetKb());
+    smartToggle.disabled = running;
+    if (smart) {
+      qualityHint.textContent = '智能压缩已开启：将自动选择最优画质';
+      smartHint.textContent = targetKbInput.value.trim()
+        ? '将二分查找不超过目标体积的最高质量；PNG 压不到目标时自动改用 WebP'
+        : '未填目标大小：自动选择画质上限（约 90）进行压缩';
+    } else if (isPng) {
+      qualityHint.textContent = 'PNG 为无损压缩，质量参数不生效';
+      smartHint.textContent = '开启后自动选择画质；填写目标大小则尽量压到该体积以内';
+    } else if (formatSelect.value === 'AUTO') {
+      qualityHint.textContent = '仅对 JPG / WebP / AVIF 生效；PNG 无损';
+      smartHint.textContent = '开启后自动选择画质；填写目标大小则尽量压到该体积以内';
+    } else {
+      qualityHint.textContent = '数值越低体积越小，画质损失越多';
+      smartHint.textContent = '开启后自动选择画质；填写目标大小则尽量压到该体积以内';
+    }
   }
 
   function renderControls() {
@@ -1334,7 +1621,10 @@
     // 重置上一轮结果
     revokeResultUrls();
     for (const it of state.items) {
-      Object.assign(it, { status: 'pending', resultBlob: null, resultUrl: null, resultName: '', resultFormat: '', width: 0, height: 0, error: '' });
+      Object.assign(it, {
+        status: 'pending', resultBlob: null, resultUrl: null, resultName: '', resultFormat: '',
+        width: 0, height: 0, error: '', usedQuality: 0, autoQuality: false, note: '', targetMet: null,
+      });
     }
     state.running = true;
     state.quotaBlocked = false;
@@ -1372,6 +1662,10 @@
           fd.append('file', item.file, item.file.name);
           fd.append('target_format', options.format);
           fd.append('quality', options.quality);
+          if (options.smart) {
+            fd.append('quality_mode', 'auto');
+            if (options.targetKb) fd.append('target_kb', options.targetKb);
+          }
           if (maxWidth != null) fd.append('max_width', String(maxWidth));
 
           const res = await fetch('/images/process', { method: 'POST', body: fd, signal });
@@ -1420,6 +1714,11 @@
           item.resultName = `${baseName(item.file.name)}.${outFormat.toLowerCase()}`;
           item.width = Number(res.headers.get('X-Output-Width')) || 0;
           item.height = Number(res.headers.get('X-Output-Height')) || 0;
+          item.usedQuality = Number(res.headers.get('X-Quality')) || 0;
+          item.autoQuality = res.headers.get('X-Auto-Quality') === '1';
+          item.note = decodeURIComponent(res.headers.get('X-Process-Note') || '');
+          const metHeader = res.headers.get('X-Target-Met');
+          item.targetMet = metHeader === null ? null : metHeader === '1';
           item.status = 'done';
           finished = true;
         } catch (err) {
@@ -1683,6 +1982,13 @@
   });
   formatSelect.addEventListener('change', renderControls);
   maxWidthInput.addEventListener('input', renderControls);
+  smartToggle.addEventListener('change', renderControls);
+  targetKbInput.addEventListener('input', renderControls);
+
+  createApiKeyBtn.addEventListener('click', () => createApiKey(false));
+  rotateApiKeyBtn.addEventListener('click', () => createApiKey(true));
+  revokeApiKeyBtn.addEventListener('click', revokeApiKey);
+  copyApiKeyBtn.addEventListener('click', copyApiKey);
 
   zipBtn.addEventListener('click', downloadAllZip);
 
@@ -1739,6 +2045,7 @@
   renderQuota();
   renderDropMeta();
   refreshUsage();
+  refreshHealth();
 })();
 </script>
 </body>

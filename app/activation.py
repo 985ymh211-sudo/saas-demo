@@ -19,6 +19,7 @@ from .config import settings
 from .database import (
     activated_ips,
     activation_codes,
+    api_keys,
     dialect_insert,
     engine,
     usage,
@@ -419,6 +420,7 @@ def build_upgrade_info() -> dict[str, Any]:
         [
             f"大图处理：单张像素上限提升至 {format_pixels(settings.PRO_MAX_PIXELS)}",
             f"批量处理：一次最多处理 {settings.PRO_BATCH_LIMIT} 张（免费版 {settings.FREE_BATCH_LIMIT} 张）",
+            "开发者 API：可生成 API Key 调用 /api/v1/compress，接入自己的程序或工作流",
             "原有能力全部保留：透明通道、EXIF 方向修正、ICC 色彩、隐私剥离",
         ]
     )
@@ -441,6 +443,15 @@ def build_usage_payload(ip: str, *, now: datetime | None = None) -> dict[str, An
     used = get_used(ip, day)
     limit = settings.FREE_DAILY_LIMIT
     is_pro = activation.active
+
+    # 该 IP 的 API Key 公开信息（不含明文），前端 Pro 弹窗据此显示
+    with engine.connect() as conn:
+        key_row = (
+            conn.execute(select(api_keys.c.prefix).where(api_keys.c.ip == ip)).first()
+            if is_pro
+            else None
+        )
+    api_key_prefix = key_row[0] if key_row else None
 
     return {
         "plan": "pro" if is_pro else "free",
@@ -466,6 +477,14 @@ def build_usage_payload(ip: str, *, now: datetime | None = None) -> dict[str, An
             "free_batch_files": settings.FREE_BATCH_LIMIT,
             "pro_batch_files": settings.PRO_BATCH_LIMIT,
             "batch_files": settings.PRO_BATCH_LIMIT if is_pro else settings.FREE_BATCH_LIMIT,
+            "max_target_kb": settings.MAX_TARGET_KB,
+            "api_rate_limit_per_minute": settings.API_RATE_LIMIT_PER_MINUTE,
+        },
+        "api": {
+            "enabled": settings.API_ENABLED,
+            "endpoint": "/api/v1/compress",
+            "key_prefix": api_key_prefix,
+            "has_key": api_key_prefix is not None,
         },
         "upgrade": build_upgrade_info(),
     }

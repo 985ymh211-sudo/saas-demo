@@ -40,6 +40,28 @@ def _int_env(
     return value
 
 
+def _float_env(
+    name: str,
+    default: float,
+    *,
+    minimum: float = 0.0,
+    maximum: float | None = None,
+) -> float:
+    """读取浮点环境变量；缺失或非法时回退默认值，并限制在 [minimum, maximum] 内。"""
+    raw = os.getenv(name)
+    if raw is None or not raw.strip():
+        return default
+    try:
+        value = float(raw)
+    except ValueError:
+        return default
+    if value < minimum:
+        value = minimum
+    if maximum is not None and value > maximum:
+        value = maximum
+    return value
+
+
 def _str_env(name: str, default: str = "") -> str:
     """读取非空字符串环境变量；缺失或空白时回退默认值。"""
     raw = os.getenv(name)
@@ -100,6 +122,26 @@ class Settings:
         "QUOTA_UTC_OFFSET_HOURS", 8, minimum=-12, maximum=14
     )
 
+    # ---- 智能压缩（自动质量 / 目标大小）----
+    # 自动模式（quality_mode=auto）下，无 target_kb 时允许的最低画质（1-100）
+    AUTO_QUALITY_FLOOR: int = _int_env("AUTO_QUALITY_FLOOR", 45, minimum=1, maximum=100)
+    # 自动模式下，从高质量向低质量二分查找的起始上限（1-100）
+    AUTO_QUALITY_CEIL: int = _int_env("AUTO_QUALITY_CEIL", 90, minimum=1, maximum=100)
+    # 单张图片目标体积上限（KB）；超过该值时接口返回 422
+    MAX_TARGET_KB: int = _int_env("MAX_TARGET_KB", 50_000, minimum=16)
+
+    # ---- Pro 开发者 API ----
+    # 每个 API Key 每分钟最多调用次数；设为 0 表示关闭该限流
+    API_RATE_LIMIT_PER_MINUTE: int = _int_env("API_RATE_LIMIT_PER_MINUTE", 60, minimum=0)
+    # 是否开启 Pro 开发者 API（需要 Pro 激活后生成 API Key 才能调用）
+    API_ENABLED: bool = os.getenv("API_ENABLED", "1").strip().lower() not in ("0", "false", "no", "off")
+
+    # ---- 输入格式（可选依赖）----
+    # 输入格式白名单（逗号分隔），默认内置 ICO 与 AVIF；HEIC 等需要安装可选依赖后开启
+    INPUT_FORMATS: str = _str_env(
+        "INPUT_FORMATS", "JPEG,MPO,PNG,WEBP,AVIF,GIF,BMP,TIFF,ICO"
+    )
+
     # ---- Pro 定价与收款 ----
     PRO_MONTHLY_PRICE: str = _str_env("PRO_MONTHLY_PRICE", "$4.99")
     PRO_LIFETIME_PRICE: str = _str_env("PRO_LIFETIME_PRICE", "$29")
@@ -117,6 +159,11 @@ class Settings:
     @property
     def MAX_UPLOAD_BYTES(self) -> int:
         return self.MAX_UPLOAD_MB * 1024 * 1024
+
+    @property
+    def input_formats(self) -> set[str]:
+        """解析后的输入格式白名单（大写集合）。"""
+        return {item.strip().upper() for item in self.INPUT_FORMATS.split(",") if item.strip()}
 
 
 settings = Settings()

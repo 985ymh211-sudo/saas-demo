@@ -15,7 +15,8 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import settings
 from .database import init_db
-from .routers import account, images
+from .image_processor import SUPPORTED_FORMATS, is_avif_available, supported_input_labels
+from .routers import account, api, images
 
 # 前端静态资源目录（static/index.html 是网站首页）
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
@@ -61,12 +62,13 @@ app = FastAPI(
         f"免费用户每个 IP 每天可处理 {settings.FREE_DAILY_LIMIT} 张；"
         "输入激活码解锁 Pro 后不限张数、支持更大像素与批量处理。"
     ),
-    version="1.1.0",
+    version="1.2.0",
     lifespan=lifespan,
 )
 
 app.include_router(images.router)
 app.include_router(account.router)
+app.include_router(api.router)
 
 
 @app.middleware("http")
@@ -83,9 +85,29 @@ async def security_headers(request: Request, call_next):
     return response
 
 
-@app.get("/health", tags=["运维"])
+@app.get(
+    "/health",
+    tags=["运维"],
+    summary="健康检查与能力探测",
+    description=(
+        "返回服务状态，以及当前环境真实可用的能力：AVIF 是否可编码（处理内置测试图探测）、"
+        "输入 / 输出格式列表、智能压缩与 Pro API 是否开启等，前端据此隐藏不可用选项。"
+    ),
+)
 def health():
-    return {"status": "ok"}
+    avif = is_avif_available()
+    return {
+        "status": "ok",
+        "version": app.version,
+        "features": {
+            "avif": avif,
+            "smart_quality": True,
+            "pro_api": True,
+            "ico": "ICO" in supported_input_labels(),
+        },
+        "input_formats": supported_input_labels(),
+        "output_formats": sorted(SUPPORTED_FORMATS if avif else SUPPORTED_FORMATS - {"AVIF"}),
+    }
 
 
 # 挂载前端页面（放在所有 API 路由之后，作为兜底，API 优先匹配）

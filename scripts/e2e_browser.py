@@ -288,10 +288,19 @@ def run() -> None:
             page.locator(".file-row").nth(3).wait_for(timeout=10000)
             assert page.locator(".file-row").count() == 4
 
+            # 智能压缩（Pro 权益）：开启后自动质量，结果行显示「自动质量」
+            page.check("#smartToggle")
+            page.fill("#targetKbInput", "30")
+            page.click("#processBtn")
+            page.wait_for_selector(".result-row .badge:has-text('自动质量')", timeout=30000)
+            page.wait_for_selector("#processBtn:not([disabled])", timeout=30000)
+            assert page.locator(".result-row .badge:has-text('自动质量')").count() == 4
+            assert (page.locator("#quotaBadge").inner_text()).count("Pro") >= 1
+
             browser.close()
 
         assert not errors, f"浏览器报错：{errors}"
-        print("E2E OK：免费额度 → 402 升级弹窗 → 错误码拒绝 → 激活 Pro → 自动续处理与批量解锁 全部通过")
+        print("E2E OK：免费额度 → 402 升级弹窗 → 错误码拒绝 → 激活 Pro → 自动续处理、批量解锁与智能压缩 全部通过")
     finally:
         server.terminate()
         try:

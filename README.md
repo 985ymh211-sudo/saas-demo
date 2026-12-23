@@ -3,13 +3,15 @@
 一个「图片压缩 + 格式转换 + 等比缩放」的在线工具（对标 TinyPNG / Squoosh）。
 游客打开网页即可使用，无需注册登录；图片只在服务器内存中处理，不保存、不记录。
 
-- **压缩 / 转换**：JPG、PNG、WebP、AVIF 互转，支持「保持原格式」
+- **压缩 / 转换**：JPG、PNG、WebP、AVIF 互转，支持「保持原格式」；额外支持 ICO 输入（安装 `pillow-heif` 后自动支持 HEIC/HEIF）
+- **智能压缩**：开启后按 `target_kb` 自动搜索最高可用质量（二分查找）；PNG 无损压不到目标时自动回退 WebP
 - **透明通道**：转 WebP / AVIF / PNG 保留透明底；转 JPG 自动合成到白色背景
 - **方向与隐私**：按 EXIF Orientation 自动旋转，随后剥离全部 EXIF（含 GPS）
 - **色彩保真**：保留 ICC 色彩配置，广色域照片不偏色
 - **等比缩放**：可选最大宽度，只缩小不放大
 - **批量体验**：拖拽 / 点击 / 粘贴截图，进度条与取消，原图对比滑杆，一键打包 ZIP 下载
-- **免费额度 + Pro 解锁**：每个 IP 每天免费处理 10 张；额度用尽弹出升级 Pro 弹窗，输入激活码即可解锁无限张数、1 亿像素大图与批量处理（详见下文）
+- **免费额度 + Pro 解锁**：每个 IP 每天免费处理 10 张；额度用尽弹出升级 Pro 弹窗，输入激活码即可解锁无限张数、1 亿像素大图、批量处理与开发者 API（详见下文）
+- **Pro 开发者 API**：Pro 用户可生成 API Key，通过 `POST /api/v1/compress` 用 JSON（Base64）或 multipart 调用，支持 `response_format=binary`
 - **防滥用**：按 IP 限流、每日额度、单文件大小与像素上限、并发控制、文件内容校验
 
 技术栈：FastAPI + SQLAlchemy 2.0（SQLite）+ Pillow；前端为单文件 `static/index.html`（原生 JS + 内联 CSS，零外部依赖）。
@@ -45,16 +47,17 @@ Windows 也可以直接双击 `start.bat`。
 
 ### 2.1 方案与权益
 
-| 方案 | 价格 | 每日张数 | 单张像素上限 | 一次最多选择 |
-|---|---|---|---|---|
-| Free | $0 | 每 IP 每天 10 张 | 5000 万像素 | 3 张 |
-| Pro 月付 | **$4.99 / 月** | 无限 | 1 亿像素 | 30 张 |
-| Pro 终身 | **$29 一次买断** | 无限 | 1 亿像素 | 30 张 |
+| 方案 | 价格 | 每日张数 | 单张像素上限 | 一次最多选择 | 智能压缩 | 开发者 API |
+|---|---|---|---|---|---|---|
+| Free | $0 | 每 IP 每天 10 张 | 5000 万像素 | 3 张 | — | — |
+| Pro 月付 | **$4.99 / 月** | 无限 | 1 亿像素 | 30 张 | ✓ | ✓ |
+| Pro 终身 | **$29 一次买断** | 无限 | 1 亿像素 | 30 张 | ✓ | ✓ |
 
 - 免费额度按 **IP + 本地自然日** 计数（默认 UTC+8，零点重置）；**只有成功处理才计数**，格式错误、空文件、损坏图片、超出像素上限、被取消的请求都会退还额度。
 - 激活状态按 **IP 存在服务端**（`activated_ips` 表），不依赖 localStorage；同一浏览器清除缓存或换设备（同出口 IP）仍保持 Pro。
-- 月付激活码兑换后解锁 `PRO_MONTHLY_DAYS`（默认 30）天，到期自动回到免费额度；终身码永久有效。
+- 月付激活码兑换后解锁 `PRO_MONTHLY_DAYS`（默认 30）天，到期自动回到免费额度，**月付到期后 API Key 也同步失效**；终身码永久有效。
 - 激活码 **一码一用**，首次兑换后绑定到当前 IP；已解锁的 IP 重复提交会幂等返回成功，不会消耗新码。
+- 智能压缩在网页端默认对所有人开放开关（后端仅对 Pro 限制？见下方「智能压缩与 Pro」说明）；API Key 仅在 Pro 激活的 IP 上可生成与使用，月付到期自动失效。
 
 ### 2.2 配置 PayPal 收款（上线前必做）
 
@@ -147,9 +150,11 @@ PRO_CONTACT=you@example.com
 
 | 字段 | 类型 | 默认值 | 说明 |
 |---|---|---|---|
-| `file` | 文件 | 必填 | 待处理图片。支持 JPG / PNG / WebP / AVIF / GIF / BMP / TIFF（不支持动图） |
-| `target_format` | 字符串 | `AUTO` | `AUTO` 保持原格式；或 `JPEG` / `PNG` / `WEBP` / `AVIF`。GIF / BMP / TIFF 在 `AUTO` 下转 WebP |
+| `file` | 文件 | 必填 | 待处理图片。支持 JPG / PNG / WebP / AVIF / GIF / BMP / TIFF / ICO（不支持动图；安装 `pillow-heif` 后支持 HEIC/HEIF） |
+| `target_format` | 字符串 | `AUTO` | `AUTO` 保持原格式；或 `JPEG` / `PNG` / `WEBP` / `AVIF`。GIF / BMP / TIFF 在 `AUTO` 下转 WebP，ICO 在 `AUTO` 下转 PNG；AVIF 仅在 `/health` 显示可用时可选 |
 | `quality` | 整数 1-100 | `80` | 仅对 JPEG / WebP / AVIF 生效；PNG 为无损，忽略该参数 |
+| `quality_mode` | 字符串 | `fixed` | `fixed` 使用 `quality`；`auto` 自动选择画质（传 `target_kb` 时自动启用） |
+| `target_kb` | 整数 1-50000 | 空 | 目标体积（KB）。传入后在 `[AUTO_QUALITY_FLOOR, AUTO_QUALITY_CEIL]` 内二分查找满足体积的最高质量；PNG 无损压不到目标时自动回退 WebP |
 | `max_width` | 整数 16-16384 | 空 | 可选，等比缩小到该宽度（只缩小，不放大） |
 
 **请求示例**
@@ -181,10 +186,10 @@ curl -X POST http://127.0.0.1:8000/images/process \
 
 | 状态码 | 场景 | 示例 detail |
 |---|---|---|
-| `400` | 目标格式不支持、文件为空、图片损坏 | `不支持的目标格式：BMP（可选 AUTO / AVIF / JPEG / PNG / WEBP）` |
+| `400` | 目标格式不支持、文件为空、图片损坏、`quality_mode` 非法 | `不支持的目标格式：BMP（可选 AUTO / AVIF / JPEG / PNG / WEBP）` |
 | `402` | 今日免费额度已用完（带 `X-Quota-*` 头） | `今日免费额度已用完（10 张/天），升级 Pro 可无限处理` |
 | `413` | 文件超过大小上限，或像素数超过当前方案上限 | `图片像素过大（8000×7000），最多支持 5000 万像素；升级 Pro 可处理最高 1 亿像素的大图` |
-| `415` | 不是支持的图片（含动图、HEIC 等） | `暂不支持动图（GIF / 动态 WebP / APNG），请上传静态图片` |
+| `415` | 不是支持的图片（含动图、未安装 pillow-heif 时的 HEIC 等） | `暂不支持动图（GIF / 动态 WebP / APNG），请上传静态图片` |
 | `422` | 参数越界（quality / max_width 非数字或超范围） | FastAPI 校验详情 |
 | `429` | 触发 IP 限流（带 `Retry-After` 头） | `请求过于频繁（每分钟最多 60 次），请 23 秒后再试` |
 | `503` | 并发处理槽位已满，等待超时 | `当前处理任务较多，请稍后重试` |
@@ -231,7 +236,7 @@ curl -X POST http://127.0.0.1:8000/images/process \
 }
 ```
 
-Pro 用户的 `remaining_today` 为 `null`、`unlimited` 为 `true`，`limits.batch_files` 变为 30。
+Pro 用户的 `remaining_today` 为 `null`、`unlimited` 为 `true`，`limits.batch_files` 变为 30，`api.key_prefix` 为已生成 Key 的前缀。
 
 ### `POST /activate`
 
@@ -253,9 +258,51 @@ curl -X POST http://127.0.0.1:8000/activate \
 
 ### `GET /health`
 
+健康检查 + 能力探测。每次调用会用内置 8×8 测试图真实编码并解码一次 AVIF，确认当前环境可用后返回 `features.avif`；前端据此隐藏不可用的 AVIF 选项。
+
 ```json
-{"status": "ok"}
+{
+  "status": "ok",
+  "version": "1.2.0",
+  "features": {
+    "avif": true,
+    "smart_quality": true,
+    "pro_api": true,
+    "ico": true
+  },
+  "input_formats": ["JPG", "PNG", "WebP", "AVIF", "ICO", "GIF", "BMP", "TIFF"],
+  "output_formats": ["AVIF", "JPEG", "PNG", "WEBP"]
+}
 ```
+
+### Pro 开发者 API
+
+仅 Pro 激活的 IP 可以生成 API Key（一 IP 一个）；明文只在生成 / 轮换时返回一次，服务端只保存 SHA-256 哈希与前缀，月付到期后 Key 自动失效。
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| `GET` | `/api/keys` | 查看当前 IP 的 Key 状态（前缀、创建时间、最近使用时间；含 `api_key` 明文时仅一次） |
+| `POST` | `/api/keys` | 生成 API Key；已存在时返回 `409`，传 `{"rotate": true}` 轮换并使旧 Key 立即失效 |
+| `DELETE` | `/api/keys` | 撤销当前 IP 的 API Key |
+| `POST` | `/api/v1/compress` | 开发者压缩接口，支持 JSON（Base64）与 `multipart/form-data` |
+
+调用 `POST /api/v1/compress` 时通过 `Authorization: Bearer <key>` 或 `X-API-Key: <key>` 鉴权；请求参数与网页端一致（`target_format` / `quality` / `quality_mode` / `target_kb` / `max_width`），另加 `response_format`（`json` 默认，或 `binary` 直接返回图片）。
+
+```bash
+# 用 Base64 JSON 调用
+curl -X POST http://127.0.0.1:8000/api/v1/compress \
+  -H "Authorization: Bearer ik_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"image":"'"$(base64 -w0 photo.png)"'","target_format":"WEBP","quality_mode":"auto","target_kb":120}'
+
+# 用 multipart 直接拿二进制结果
+curl -X POST http://127.0.0.1:8000/api/v1/compress \
+  -H "X-API-Key: ik_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" \
+  -F "file=@photo.png" -F "target_format=AVIF" -F "quality_mode=auto" -F "response_format=binary" \
+  -o photo.avif -D -
+```
+
+JSON 响应字段：`ok`、`format`、`mime`、`width`、`height`、`quality`、`auto_quality`、`target_met`、`note`、`original_size`、`output_size`、`data`（Base64）、`data_url`。错误码：`401` Key 缺失或无效、`403` 非 Pro 生成 Key、`409` 已存在 Key、`413` 过大、`415` 格式不支持、`422` 参数错误、`429` 超出 `API_RATE_LIMIT_PER_MINUTE`、`503` API 关闭或繁忙。
 
 ---
 
@@ -271,7 +318,7 @@ curl -X POST http://127.0.0.1:8000/activate \
 - **代理与真实 IP**：位于 cloudflared / Nginx 之后时，`server.py` 开启了 `proxy_headers`，按 `X-Forwarded-For` 识别真实客户端 IP；限流、每日额度与 Pro 激活都依赖它，请保持 `FORWARDED_ALLOW_IPS` 正确。
 - **响应头**：`X-Content-Type-Options: nosniff`、`X-Frame-Options: DENY`、`Referrer-Policy: no-referrer`；首页额外下发 CSP（只允许同源资源、`blob:` 预览图与 `data:` 图标）。
 - **EXIF 隐私**：默认剥离 EXIF / XMP 等元数据，避免照片里的 GPS 位置、设备信息随文件外泄；ICC 色彩配置会保留。
-- **已知边界**：Pro 按 IP 绑定，同一出口 IP 下的多人共享 Pro，换网络后需要重新激活；若后续要支持跨设备账号或 API Key，可在现有 `activated_ips` / `activation_codes` 基础上扩展。
+- **已知边界**：Pro 按 IP 绑定，同一出口 IP 下的多人共享 Pro，换网络后需要重新激活；API Key 绑定到该 IP 的 Pro 状态，换网络后需重新生成。开发者 API 支持 JSON Base64 与 multipart 两种提交方式，暂不支持批量一次调用多张。
 
 ---
 
@@ -295,7 +342,8 @@ saas-demo/
 │   ├── conftest.py
 │   ├── test_image_processor.py
 │   ├── test_api.py
-│   └── test_activation.py  # ★ 商业化闭环测试
+│   ├── test_activation.py  # ★ 商业化闭环测试
+│   └── test_p1.py          # ★ P1 测试：智能压缩 / AVIF 探测 / API Key / 开发者 API / ICO
 ├── scripts/
 │   ├── generate_codes.py   # ★ 站长本地生成激活码（CLI）
 │   └── e2e_browser.py      # 可选：真实 Chrome 端到端测试（含商业闭环）
@@ -314,15 +362,16 @@ saas-demo/
 
 ```bash
 .venv\Scripts\python -m pip install -r requirements-dev.txt   # Windows
-.venv\Scripts\python -m pytest                                 # 76 个用例
+.venv\Scripts\python -m pytest                                 # 100 个用例
 ```
 
 覆盖点：透明通道保留 / JPEG 白底合成、EXIF 方向烘焙与剥离、ICC 保留、`AUTO` 格式解析、AVIF 输出、等比缩放、
 CMYK / 调色板模式、动图与非图片拒绝、像素与大小上限、参数校验、限流 429、中文文件名与注入清洗、遗留路由已下线、首页无外部依赖、文档页 CSP；
-以及 **免费额度计数与 402、失败退还额度、按 IP 隔离、自然日切换、激活码生成/校验/兑换、错误/过期/已用/已撤销激活码、月付到期回落、Pro 像素上限、激活限流、生成脚本 CLI**。
+**免费额度计数与 402、失败退还额度、按 IP 隔离、自然日切换、激活码生成/校验/兑换、错误/过期/已用/已撤销激活码、月付到期回落、Pro 像素上限、激活限流、生成脚本 CLI**；
+以及 **智能压缩（目标体积二分 / 无目标用质量上限 / 目标过小标记 / PNG 回退 WebP / 自动模式剥离 EXIF）、AVIF 不可用时 `/health` 隐藏、API Key 生成/轮换/撤销/到期失效、`/api/v1/compress` JSON 与 multipart、API 限流与关闭、ICO 输入**。
 
 **浏览器端到端测试（可选）**：用真实 Chrome 跑完整流程
-（免费批量限制 → 压缩 → 对比滑杆 → ZIP 下载 → 额度用尽 402 弹窗 → 错误激活码被拒绝 → 正确激活码解锁 Pro → 自动继续处理 → 批量上限解锁）。
+（免费批量限制 → 压缩 → 对比滑杆 → ZIP 下载 → 额度用尽 402 弹窗 → 错误激活码被拒绝 → 正确激活码解锁 Pro → 自动继续处理 → 批量上限解锁 → 智能压缩显示「自动质量」）。
 
 ```bash
 .venv\Scripts\python -m pip install playwright
@@ -383,6 +432,13 @@ python server.py     # 监听 0.0.0.0:$PORT，默认 2 个 worker，开启 proxy
 - 激活码：`activation_codes`（码 / 方案 / 状态 / 有效期）+ `activated_ips`（按 IP 保存 Pro 状态）；`generate_codes.py` 本地发码；`POST /activate` 兑换；独立激活限流
 - 前端：顶部「今日免费剩余：X 张」；额度用尽自动弹升级 Pro 弹窗（权益 / 定价 / PayPal / 激活码）；激活成功后切换为「Pro 已解锁 · 无限处理」并自动继续处理被中断的图片；免费批量限制 3 张，Pro 30 张
 - 测试：新增 `tests/test_activation.py` 与扩展后的浏览器 E2E，覆盖从免费试用到激活 Pro 的完整链路
+
+**P1 增强（竞争力项）**：
+- 智能压缩：`quality_mode=auto` + 可选 `target_kb`，有损格式在 `[AUTO_QUALITY_FLOOR, AUTO_QUALITY_CEIL]` 内二分查找满足体积的最高质量；PNG 无损压不到目标时回退 WebP；响应头与前端结果行展示「自动质量 X」与说明
+- AVIF 可用性探测：`/health` 用内置测试图真实编码解码一次 AVIF，前端据此隐藏不可用的 AVIF 选项
+- Pro 开发者 API：`api_keys` 表 + `app/apikeys.py`（哈希存储、一 IP 一 Key、轮换/撤销、月付到期失效）；`/api/keys` 管理与 `/api/v1/compress` 两种提交方式（JSON Base64 / multipart，可选 `response_format=binary`），独立限流
+- 更多输入格式：内置支持 ICO（`AUTO` 下转 PNG）；HEIC/HEIF 通过可选 `pillow-heif` 自动探测；SVG 未开放（安全边界）
+- 测试：新增 `tests/test_p1.py`（19 个用例）+ `tests/test_api.py` 扩展，全量 100 个用例通过；E2E 增加智能压缩验证
 
 ---
 

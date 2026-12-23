@@ -73,6 +73,17 @@ activated_ips = Table(
     Column("expires_at", DateTime, nullable=True),  # Pro 到期时间（UTC，NULL=终身）
 )
 
+# Pro 开发者 API Key：绑定到激活的 IP，一 IP 一个 Key；只保存哈希，不保存明文
+api_keys = Table(
+    "api_keys",
+    metadata,
+    Column("ip", String(64), primary_key=True),
+    Column("key_hash", String(64), nullable=False, unique=True),  # SHA-256(明文 Key)
+    Column("prefix", String(16), nullable=False),  # 展示用前缀，如 ik_ab12…
+    Column("created_at", DateTime, nullable=False),
+    Column("last_used_at", DateTime, nullable=True),
+)
+
 if _is_sqlite:
 
     @event.listens_for(engine, "connect")

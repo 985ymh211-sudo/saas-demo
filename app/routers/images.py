@@ -71,6 +71,8 @@ def _run_processing(
     quality: int,
     max_width: int | None,
     max_pixels: int,
+    quality_mode: str = "fixed",
+    target_kb: int | None = None,
 ) -> ProcessResult:
     """在线程池中执行 CPU 密集的图片处理，并用信号量限制并发数。"""
     if not _job_slots.acquire(timeout=_JOB_TIMEOUT_SECONDS):
@@ -79,7 +81,15 @@ def _run_processing(
             detail="当前处理任务较多，请稍后重试",
         )
     try:
-        return process_image(data, fmt, quality, max_width, max_pixels=max_pixels)
+        return process_image(
+            data,
+            fmt,
+            quality,
+            max_width,
+            max_pixels=max_pixels,
+            quality_mode=quality_mode,
+            target_kb=target_kb,
+        )
     finally:
         _job_slots.release()
 
@@ -110,8 +120,10 @@ def _content_disposition(filename: str) -> str:
     "/process",
     summary="压缩 / 转换 / 缩放单张图片",
     description=(
-        "上传一张图片，返回处理后的图片二进制。支持 JPG / PNG / WebP / AVIF / GIF / BMP / TIFF 输入，"
+        "上传一张图片，返回处理后的图片二进制。支持 JPG / PNG / WebP / AVIF / ICO / GIF / BMP / TIFF 输入，"
         "可输出 JPEG / PNG / WEBP / AVIF，或传 AUTO 保持原格式。\n\n"
+        "智能压缩：传 `quality_mode=auto` 自动选择画质，或传 `target_kb` 指定目标体积（KB），"
+        "服务端用二分查找在画质与体积之间取最优；PNG 无法压到目标时会自动改用 WebP。\n\n"
         "免费用户按 IP 每天有限额度（默认 10 张，成功处理才计数）；Pro 用户不限张数。"
         "响应头 `X-Plan` 与 `X-Quota-*` 会返回当前方案与额度。"
     ),
@@ -122,6 +134,7 @@ def _content_disposition(filename: str) -> str:
         402: {"description": "今日免费额度已用完，需要升级 Pro"},
         413: {"description": "文件过大（超过大小或像素上限）"},
         415: {"description": "不是支持的图片格式（含动图）"},
+        422: {"description": "表单参数不合法（如目标大小超限）"},
         429: {"description": "请求过于频繁"},
         503: {"description": "服务繁忙"},
     },
@@ -134,6 +147,15 @@ async def process(
     max_width: int | None = Form(
         None, ge=16, le=settings.MAX_WIDTH_LIMIT, description="可选，等比缩小到该宽度（不放大）"
     ),
+    quality_mode: str = Form(
+        "fixed", description="fixed=按 quality 固定值；auto=自动质量 / 目标大小智能压缩"
+    ),
+    target_kb: int | None = Form(
+        None,
+        ge=1,
+        le=settings.MAX_TARGET_KB,
+        description="可选目标体积（KB）；传入后自动启用智能压缩",
+    ),
 ):
     """处理单张图片：校验参数 → 检查额度 → 限量读取 → 线程池处理 → 返回结果。"""
     fmt = target_format.strip().upper()
@@ -142,6 +164,15 @@ async def process(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"不支持的目标格式：{target_format}（可选 {_FORMAT_CHOICES}）",
         )
+    mode = quality_mode.strip().lower()
+    if mode not in ("fixed", "auto"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="质量模式只能是 fixed（固定质量）或 auto（自动质量 / 目标大小）",
+        )
+    if target_kb is not None:
+        # 传了目标体积即视为智能压缩
+        mode = "auto"
 
     ip = client_ip(request)
     is_pro = get_activation(ip).active
@@ -175,7 +206,7 @@ async def process(
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="文件内容为空")
 
         result = await run_in_threadpool(
-            _run_processing, data, fmt, quality, max_width, max_pixels
+            _run_processing, data, fmt, quality, max_width, max_pixels, mode, target_kb
         )
     except ImageTooLargeError as exc:
         if reserved:
@@ -208,8 +239,14 @@ async def process(
         "X-Output-Height": str(result.height),
         "X-Original-Size": str(len(data)),
         "X-Output-Size": str(len(result.data)),
+        "X-Quality": str(result.quality),
+        "X-Auto-Quality": "1" if result.auto_quality else "0",
         "X-Plan": "pro" if is_pro else "free",
     }
+    if result.target_met is not None:
+        headers["X-Target-Met"] = "1" if result.target_met else "0"
+    if result.note:
+        headers["X-Process-Note"] = quote(result.note)
     if not is_pro:
         headers.update(quota_headers(limit, used, resets_in))
     return Response(content=result.data, media_type=MIME[result.format], headers=headers)
