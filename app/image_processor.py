@@ -17,6 +17,9 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 from .config import settings
 
+# Pillow 自带的压缩炸弹阈值设得比 Pro 上限更高；实际像素上限由 process_image 按方案精确检查
+Image.MAX_IMAGE_PIXELS = max(settings.PRO_MAX_PIXELS * 2, 200_000_000)
+
 # 可输出的格式
 SUPPORTED_FORMATS = {"JPEG", "PNG", "WEBP", "AVIF"}
 
@@ -52,6 +55,15 @@ class UnsupportedImageError(ImageProcessError):
 
 class ImageTooLargeError(ImageProcessError):
     """像素数超过上限（防压缩炸弹）。"""
+
+
+def format_pixel_limit(limit: int) -> str:
+    """把像素上限格式化成「5000 万像素 / 1 亿像素」。"""
+    if limit >= 100_000_000:
+        return f"{limit / 100_000_000:g} 亿像素"
+    if limit >= 10_000:
+        return f"{limit / 10_000:g} 万像素"
+    return f"{limit} 像素"
 
 
 @dataclass(frozen=True)
@@ -158,6 +170,7 @@ def process_image(
     target_format: str = "WEBP",
     quality: int = 80,
     max_width: int | None = None,
+    max_pixels: int | None = None,
 ) -> ProcessResult:
     """处理图片：校验 → 修正方向 → 归一化模式 → 可选缩放 → 编码。
 
@@ -167,6 +180,8 @@ def process_image(
     target_format: JPEG / PNG / WEBP / AVIF，或 AUTO（保持原格式；无对应输出格式时转 WebP）
     quality: 1-100，仅对 JPEG / WEBP / AVIF 生效；PNG 为无损，忽略该参数
     max_width: 可选，等比缩小到指定宽度（只缩小，不放大）
+    max_pixels: 可选，像素总数上限；默认使用免费上限 ``settings.MAX_PIXELS``，
+        接口层会按用户方案传入 Pro 上限
 
     异常
     ----
@@ -184,6 +199,7 @@ def process_image(
     if not data:
         raise InvalidImageError("文件内容为空")
 
+    pixel_limit = settings.MAX_PIXELS if max_pixels is None else max_pixels
     try:
         with Image.open(BytesIO(data)) as img:
             source_format = (img.format or "").upper()
@@ -195,11 +211,10 @@ def process_image(
             if getattr(img, "is_animated", False):
                 raise UnsupportedImageError("暂不支持动图（GIF / 动态 WebP / APNG），请上传静态图片")
 
-            if img.width * img.height > settings.MAX_PIXELS:
-                limit = settings.MAX_PIXELS
-                limit_desc = f"{limit // 10_000} 万像素" if limit >= 10_000 else f"{limit} 像素"
+            if img.width * img.height > pixel_limit:
                 raise ImageTooLargeError(
-                    f"图片像素过大（{img.width}×{img.height}），最多支持 {limit_desc}"
+                    f"图片像素过大（{img.width}×{img.height}），"
+                    f"最多支持 {format_pixel_limit(pixel_limit)}"
                 )
 
             if fmt == "AUTO":

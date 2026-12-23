@@ -14,11 +14,19 @@ if str(ROOT) not in sys.path:
 _TMP_DIR = tempfile.mkdtemp(prefix="image-tool-test-")
 os.environ["DATABASE_URL"] = f"sqlite:///{Path(_TMP_DIR, 'test.db').as_posix()}"
 os.environ["RATE_LIMIT_PER_MINUTE"] = "0"  # 默认关闭限流；限流用例里单独打开
+os.environ["ACTIVATION_RATE_LIMIT_PER_MINUTE"] = "0"  # 同上，避免用例间互相影响
 
 from fastapi.testclient import TestClient  # noqa: E402
 
 from app.config import settings  # noqa: E402
-from app.database import engine, rate_limits  # noqa: E402
+from app.database import (  # noqa: E402
+    activated_ips,
+    activation_codes,
+    engine,
+    init_db,
+    rate_limits,
+    usage,
+)
 from app.main import app  # noqa: E402
 
 
@@ -29,10 +37,12 @@ def client():
 
 
 @pytest.fixture(autouse=True)
-def _clean_rate_limits():
-    """每个用例开始前清空限流表，保证用例之间互不影响。"""
+def _clean_tables():
+    """每个用例开始前清空限流、额度、激活码与激活状态表，保证用例之间互不影响。"""
+    init_db()  # 首个用例可能在 lifespan 启动前执行，先确保表已创建（幂等）
     with engine.begin() as conn:
-        conn.execute(rate_limits.delete())
+        for table in (rate_limits, usage, activated_ips, activation_codes):
+            conn.execute(table.delete())
     yield
 
 

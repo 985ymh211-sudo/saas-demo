@@ -399,6 +399,80 @@
   .toast.warn { background: #92400e; }
   .toast.error { background: #b91c1c; }
 
+  /* ---------- 额度徽章 ---------- */
+  .header-right { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .quota-badge {
+    display: inline-flex; align-items: center;
+    height: 32px; padding: 0 4px 0 12px;
+    border: 1px solid var(--border); border-radius: 999px;
+    background: #fff; color: var(--text-2);
+    font-size: 12.5px; font-weight: 500; white-space: nowrap;
+    cursor: pointer;
+    transition: border-color .15s, background .15s, color .15s, box-shadow .15s;
+  }
+  .quota-badge strong { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .quota-badge:hover { border-color: var(--primary); background: var(--primary-soft); }
+  .quota-badge:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(79, 70, 229, .3); }
+  .quota-badge .quota-upgrade {
+    margin-left: 8px; padding: 4px 9px; border-radius: 999px;
+    background: var(--primary); color: #fff; font-size: 12px; font-weight: 600;
+  }
+  .quota-badge.is-low { border-color: #fcd34d; background: var(--warning-soft); color: var(--warning); }
+  .quota-badge.is-low strong { color: var(--warning); }
+  .quota-badge.is-low .quota-upgrade { background: #b45309; }
+  .quota-badge.is-pro {
+    border-color: #c7d2fe; background: var(--primary-soft);
+    color: var(--primary); font-weight: 600; padding-right: 12px;
+  }
+  .quota-badge.is-pro:hover { border-color: var(--primary); }
+
+  /* ---------- 升级 Pro 弹窗 ---------- */
+  .modal-card.pro-card { width: min(620px, 100%); }
+  .pro-lead { margin: 4px 0 0; font-size: 13.5px; color: var(--text-2); line-height: 1.6; }
+  .pro-body { display: flex; flex-direction: column; gap: 14px; }
+  .pro-benefits { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+  .pro-benefits li { display: flex; align-items: flex-start; gap: 8px; font-size: 13.5px; line-height: 1.55; }
+  .pro-benefits .check { flex: none; color: var(--success); font-weight: 800; }
+  .price-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .price-card {
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 14px; border: 1px solid var(--border); border-radius: 14px;
+    background: #fbfbff;
+  }
+  .price-card.is-featured { border-color: #c7d2fe; background: var(--primary-soft); }
+  .price-name { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+  .price-tag { font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+  .price-tag small { font-size: 12px; font-weight: 500; color: var(--text-3); letter-spacing: 0; }
+  .price-desc { margin: 0 0 4px; font-size: 12px; color: var(--text-3); min-height: 18px; }
+  .price-card .btn { width: 100%; }
+  .btn-paypal { background: #0070ba; border-color: #0070ba; color: #fff; }
+  .btn-paypal:hover { background: #005ea6; border-color: #005ea6; }
+  .pro-note { margin: 0; font-size: 12px; color: var(--text-3); line-height: 1.65; }
+  .code-box { display: flex; flex-direction: column; gap: 7px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .code-box label { font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+  .code-row { display: flex; gap: 8px; }
+  .code-row input {
+    flex: 1; min-width: 0; height: 40px; padding: 0 12px;
+    border: 1px solid var(--border-strong); border-radius: 10px; background: #fff;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 14px; letter-spacing: .06em; text-transform: uppercase; outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .code-row input::placeholder { letter-spacing: .04em; color: var(--text-3); }
+  .code-row input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, .15); }
+  .code-row input:disabled { background: #f9fafb; color: var(--text-3); }
+  .code-row .btn-primary { margin-left: 0; }
+  .code-error { margin: 0; font-size: 12.5px; color: var(--danger); min-height: 19px; line-height: 1.5; }
+  .code-error.ok { color: var(--success); }
+  .pro-active-box {
+    padding: 12px 14px; border: 1px solid #a7f3d0; border-radius: 12px;
+    background: var(--success-soft); color: #065f46;
+    font-size: 13.5px; line-height: 1.65;
+  }
+  .pro-active-box strong { font-weight: 700; }
+  .pro-active-box p { margin: 0; }
+  .pro-active-box p + p { margin-top: 4px; color: #047857; font-size: 12.5px; }
+
   /* ---------- 响应式 ---------- */
   @media (max-width: 720px) {
     .features { grid-template-columns: 1fr; }
@@ -414,6 +488,11 @@
     .actions-row .btn-primary { margin-left: 0; flex: 1; }
     .stale-hint { flex-basis: 100%; margin-right: 0; }
     .modal-card { padding: 14px; }
+    .quota-upgrade { display: none; }
+    .quota-badge { padding-right: 10px; }
+    .price-grid { grid-template-columns: 1fr; }
+    .code-row { flex-direction: column; }
+    .code-row .btn { width: 100%; }
   }
   @media (max-width: 560px) {
     .header-note { display: none; }
@@ -433,7 +512,13 @@
       </span>
       <span class="brand-name">图片压缩工具</span>
     </a>
-    <span class="header-note">免费 · 无需登录 · 不保存图片</span>
+    <div class="header-right">
+      <span class="header-note">免费 · 无需登录 · 不保存图片</span>
+      <button type="button" id="quotaBadge" class="quota-badge" aria-haspopup="dialog" aria-controls="proModal" title="查看额度与 Pro 升级">
+        <span id="quotaText">今日免费剩余：<strong id="quotaRemaining">—</strong> 张</span>
+        <span id="quotaCta" class="quota-upgrade">升级 Pro</span>
+      </button>
+    </div>
   </div>
 </header>
 
@@ -452,7 +537,7 @@
       </div>
       <p class="drop-title" id="dropTitle"></p>
       <p class="drop-sub">也可以直接粘贴截图（Ctrl / ⌘ + V）</p>
-      <p class="drop-meta">支持 JPG / PNG / WebP / AVIF / GIF / BMP / TIFF · 单张最大 25MB · 最多 30 张</p>
+      <p id="dropMeta" class="drop-meta">支持 JPG / PNG / WebP / AVIF / GIF / BMP / TIFF · 单张最大 25MB · 免费每次最多 3 张</p>
       <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp,image/tiff,.jpg,.jpeg,.png,.webp,.avif,.gif,.bmp,.tif,.tiff" multiple class="sr-only" tabindex="-1">
     </div>
 
@@ -516,7 +601,7 @@
 
 <footer class="site-footer">
   <div class="container">
-    <p>图片仅用于本次处理，完成后不会保存在服务器上 · 单张上限 25MB</p>
+    <p>图片仅用于本次处理，完成后不会保存在服务器上 · 单张上限 <span id="footerLimit">25</span>MB</p>
     <p><a href="/docs" target="_blank" rel="noopener">API 文档</a></p>
   </div>
 </footer>
@@ -546,26 +631,84 @@
   </div>
 </div>
 
+<!-- 升级 Pro / 激活码弹窗 -->
+<div id="proModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="proTitle">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card pro-card">
+    <div class="modal-head">
+      <div>
+        <h3 id="proTitle" class="modal-title">升级 Pro，无限处理图片</h3>
+        <p id="proLead" class="pro-lead"></p>
+      </div>
+      <button type="button" id="proClose" class="icon-btn" aria-label="关闭升级 Pro 弹窗">×</button>
+    </div>
+    <div class="pro-body">
+      <div id="proActive" class="pro-active-box" hidden></div>
+      <div id="proUpgrade" class="pro-body">
+        <ul id="proBenefits" class="pro-benefits"></ul>
+        <div class="price-grid">
+          <div class="price-card">
+            <div class="price-name">Pro 月付 <span class="tag">30 天有效</span></div>
+            <div class="price-tag"><span id="priceMonthly">$4.99</span><small> / 月</small></div>
+            <p class="price-desc" id="monthlyDesc">激活后 30 天无限处理</p>
+            <a id="payMonthly" class="btn btn-paypal" href="https://www.paypal.com/paypalme/yourname" target="_blank" rel="noopener noreferrer">用 PayPal 付款</a>
+          </div>
+          <div class="price-card is-featured">
+            <div class="price-name">Pro 终身 <span class="tag">一次买断</span></div>
+            <div class="price-tag"><span id="priceLifetime">$29</span><small> 一次</small></div>
+            <p class="price-desc">永久解锁，无需续费</p>
+            <a id="payLifetime" class="btn btn-paypal" href="https://www.paypal.com/paypalme/yourname" target="_blank" rel="noopener noreferrer">用 PayPal 付款</a>
+          </div>
+        </div>
+        <p id="proPayNote" class="pro-note"></p>
+        <div class="code-box">
+          <label for="codeInput">已有激活码？输入后立即解锁 Pro</label>
+          <div class="code-row">
+            <input type="text" id="codeInput" maxlength="32" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+            <button type="button" id="activateBtn" class="btn btn-primary">激活 Pro</button>
+          </div>
+          <p id="codeMsg" class="code-error" role="alert" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
 (() => {
   'use strict';
 
-  // ===== 与后端默认配置保持一致 =====
-  const MAX_FILE_MB = 25;
-  const MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024;
-  const MAX_FILES = 30;
+  // ===== 与后端默认配置保持一致（实际值以 /usage 返回为准）=====
+  const DEFAULT_MAX_FILE_MB = 25;
+  const DEFAULT_BATCH_FREE = 3;
+  const DEFAULT_BATCH_PRO = 30;
   const CONCURRENCY = 3;
   const MAX_WIDTH_MIN = 16;
   const MAX_WIDTH_MAX = 16384;
   const ACCEPT_EXT = /\.(jpe?g|png|webp|avif|gif|bmp|tiff?)$/i;
+  const DEFAULT_UPGRADE = {
+    paypal_link: 'https://www.paypal.com/paypalme/yourname',
+    paypal_lifetime_link: 'https://www.paypal.com/paypalme/yourname',
+    monthly_price: '$4.99',
+    lifetime_price: '$29',
+    monthly_days: 30,
+    contact: '',
+    benefits: [
+      '无限张数：不再受每日免费额度限制',
+      '大图处理：单张像素上限提升至 1 亿像素',
+      '批量处理：一次最多处理 30 张（免费版 3 张）',
+      '原有能力全部保留：透明通道、EXIF 方向修正、ICC 色彩、隐私剥离',
+    ],
+  };
 
   const $ = (id) => document.getElementById(id);
 
   const dropZone = $('dropZone');
   const fileInput = $('fileInput');
   const dropTitle = $('dropTitle');
+  const dropMeta = $('dropMeta');
   const filePanel = $('filePanel');
   const fileSummary = $('fileSummary');
   const fileList = $('fileList');
@@ -587,6 +730,10 @@
   const zipBtn = $('zipBtn');
   const resultList = $('resultList');
   const toastEl = $('toast');
+  const quotaBadge = $('quotaBadge');
+  const quotaText = $('quotaText');
+  const quotaCta = $('quotaCta');
+  const footerLimit = $('footerLimit');
 
   const compareModal = $('compareModal');
   const compareTitle = $('compareTitle');
@@ -599,12 +746,33 @@
   const compareSlider = $('compareSlider');
   const compareClose = $('compareClose');
 
+  const proModal = $('proModal');
+  const proTitle = $('proTitle');
+  const proLead = $('proLead');
+  const proClose = $('proClose');
+  const proActive = $('proActive');
+  const proUpgrade = $('proUpgrade');
+  const proBenefits = $('proBenefits');
+  const priceMonthly = $('priceMonthly');
+  const priceLifetime = $('priceLifetime');
+  const monthlyDesc = $('monthlyDesc');
+  const payMonthly = $('payMonthly');
+  const payLifetime = $('payLifetime');
+  const proPayNote = $('proPayNote');
+  const codeInput = $('codeInput');
+  const activateBtn = $('activateBtn');
+  const codeMsg = $('codeMsg');
+
   const state = {
     items: [],
     running: false,
     controller: null,
     nextId: 1,
     lastRunKey: null,
+    usage: null,
+    quotaBlocked: false,
+    proModalTrigger: null,
+    proModalReason: 'manual',
   };
 
   // ---------- 小工具 ----------
@@ -651,6 +819,250 @@
     };
   }
 
+  // ---------- 额度与 Pro ----------
+  function maxFileMb() {
+    return (state.usage && state.usage.limits && state.usage.limits.max_upload_mb) || DEFAULT_MAX_FILE_MB;
+  }
+
+  function maxFileBytes() {
+    return maxFileMb() * 1024 * 1024;
+  }
+
+  function maxWidthLimit() {
+    return (state.usage && state.usage.limits && state.usage.limits.max_width_limit) || MAX_WIDTH_MAX;
+  }
+
+  function isPro() {
+    return !!(state.usage && state.usage.is_pro);
+  }
+
+  function batchLimit() {
+    const limits = state.usage && state.usage.limits;
+    if (limits && limits.batch_files) return limits.batch_files;
+    return isPro() ? DEFAULT_BATCH_PRO : DEFAULT_BATCH_FREE;
+  }
+
+  function safeExternalUrl(url, fallback) {
+    try {
+      const parsed = new URL(url, window.location.origin);
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.href;
+    } catch (_) { /* 非法链接使用回退地址 */ }
+    return fallback;
+  }
+
+  function formatPixelLimit(pixels) {
+    if (pixels >= 100000000) return `${parseFloat((pixels / 100000000).toFixed(2))} 亿像素`;
+    if (pixels >= 10000) return `${parseFloat((pixels / 10000).toFixed(2))} 万像素`;
+    return `${pixels} 像素`;
+  }
+
+  function formatDateTime(iso) {
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return iso;
+    return date.toLocaleString('zh-CN', {
+      year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+    });
+  }
+
+  function upgradeInfo() {
+    const info = (state.usage && state.usage.upgrade) || {};
+    return {
+      ...DEFAULT_UPGRADE,
+      ...info,
+      paypal_link: safeExternalUrl(info.paypal_link, DEFAULT_UPGRADE.paypal_link),
+      paypal_lifetime_link: safeExternalUrl(
+        info.paypal_lifetime_link || info.paypal_link,
+        DEFAULT_UPGRADE.paypal_lifetime_link
+      ),
+      benefits: Array.isArray(info.benefits) && info.benefits.length ? info.benefits : DEFAULT_UPGRADE.benefits,
+    };
+  }
+
+  function renderQuota() {
+    const usage = state.usage;
+    if (!usage) {
+      quotaBadge.classList.remove('is-low', 'is-pro');
+      quotaText.replaceChildren('今日免费剩余：', h('strong', { id: 'quotaRemaining' }, '—'), ' 张');
+      quotaCta.hidden = false;
+      quotaBadge.setAttribute('aria-label', '查看免费额度与升级 Pro');
+      return;
+    }
+    if (usage.is_pro) {
+      quotaBadge.classList.remove('is-low');
+      quotaBadge.classList.add('is-pro');
+      quotaText.textContent = 'Pro 已解锁 · 无限处理';
+      quotaCta.hidden = true;
+      quotaBadge.setAttribute('aria-label', 'Pro 已解锁，查看 Pro 状态');
+      return;
+    }
+    const remaining = Math.max(0, Number(usage.remaining_today) || 0);
+    quotaBadge.classList.remove('is-pro');
+    quotaBadge.classList.toggle('is-low', remaining <= 0);
+    quotaText.replaceChildren(
+      '今日免费剩余：',
+      h('strong', { id: 'quotaRemaining' }, String(remaining)),
+      ' 张'
+    );
+    quotaCta.hidden = false;
+    quotaBadge.setAttribute('aria-label', `今日免费剩余 ${remaining} 张，查看并升级 Pro`);
+  }
+
+  function renderDropMeta() {
+    const mb = maxFileMb();
+    const limit = batchLimit();
+    const tail = isPro() ? `最多 ${limit} 张` : `免费每次最多 ${limit} 张`;
+    dropMeta.textContent = `支持 JPG / PNG / WebP / AVIF / GIF / BMP / TIFF · 单张最大 ${mb}MB · ${tail}`;
+    if (footerLimit) footerLimit.textContent = String(mb);
+  }
+
+  function applyUsage(data) {
+    if (!data || typeof data !== 'object') return;
+    state.usage = data;
+    renderQuota();
+    renderDropMeta();
+    if (!proModal.hidden) renderProModal();
+  }
+
+  async function refreshUsage() {
+    try {
+      const res = await fetch('/usage', { cache: 'no-store' });
+      if (!res.ok) return;
+      applyUsage(await res.json());
+    } catch (_) {
+      // 额度查询失败时保持当前显示；服务端仍会兜底校验额度，不阻塞图片处理
+    }
+  }
+
+  function setCodeMsg(message, ok = false) {
+    codeMsg.textContent = message || '';
+    codeMsg.classList.toggle('ok', !!ok);
+  }
+
+  function renderProModal() {
+    const usage = state.usage;
+    const pro = usage && usage.pro;
+    if (isPro()) {
+      proTitle.textContent = 'Pro 已解锁';
+      proLead.textContent = '感谢支持，所有限制已解除。';
+      proActive.hidden = false;
+      proUpgrade.hidden = true;
+
+      const planLabel = (pro && pro.plan_label) || 'Pro';
+      const limits = (usage && usage.limits) || {};
+      const batch = limits.batch_files || DEFAULT_BATCH_PRO;
+      const pixels = limits.pro_max_pixels ? formatPixelLimit(limits.pro_max_pixels) : '1 亿像素';
+      const lines = [
+        h('p', {},
+          h('strong', { text: `${planLabel} 已生效` }),
+          `：无限张数 · 最高 ${pixels} · 一次最多 ${batch} 张`
+        ),
+      ];
+      if (pro && pro.expires_at) {
+        lines.push(h('p', { text: `有效期至 ${formatDateTime(pro.expires_at)}，到期后自动回到免费额度。` }));
+      } else {
+        lines.push(h('p', { text: '永久有效，无需续费。' }));
+      }
+      proActive.replaceChildren(...lines);
+      return;
+    }
+
+    proActive.hidden = true;
+    proUpgrade.hidden = false;
+    const limit = usage ? usage.free_daily_limit : null;
+    if (state.proModalReason === 'quota' && limit != null) {
+      proTitle.textContent = '今日免费额度已用完';
+      proLead.textContent = `每个 IP 每天可免费处理 ${limit} 张，今天的额度已经用完。升级 Pro 可立即解锁无限张数、更大像素与批量处理。`;
+    } else {
+      proTitle.textContent = '升级 Pro，无限处理图片';
+      proLead.textContent = '解锁无限张数、更大像素与批量处理，原有隐私保护与图片质量全部保留。';
+    }
+
+    const info = upgradeInfo();
+    proBenefits.replaceChildren(...info.benefits.map((text) => h('li', {},
+      h('span', { class: 'check', 'aria-hidden': 'true', text: '✓' }),
+      h('span', { text: String(text) })
+    )));
+    priceMonthly.textContent = info.monthly_price;
+    priceLifetime.textContent = info.lifetime_price;
+    monthlyDesc.textContent = `激活后 ${info.monthly_days} 天无限处理`;
+    payMonthly.href = info.paypal_link;
+    payLifetime.href = info.paypal_lifetime_link;
+
+    const contact = info.contact ? `（${info.contact}）` : '';
+    proPayNote.textContent = `付款后请保留 PayPal 交易号，并联系站长${contact}获取激活码。激活码人工发放，一码一用，首次兑换后绑定当前网络 IP。`;
+  }
+
+  function syncBodyScroll() {
+    document.body.style.overflow = (!compareModal.hidden || !proModal.hidden) ? 'hidden' : '';
+  }
+
+  function openProModal(reason = 'manual') {
+    state.proModalReason = reason;
+    if (proModal.hidden) state.proModalTrigger = document.activeElement;
+    renderProModal();
+    if (reason === 'quota') setCodeMsg('');
+    proModal.hidden = false;
+    syncBodyScroll();
+    proClose.focus();
+  }
+
+  function closeProModal() {
+    if (proModal.hidden) return;
+    proModal.hidden = true;
+    syncBodyScroll();
+    const trigger = state.proModalTrigger;
+    state.proModalTrigger = null;
+    if (trigger && typeof trigger.focus === 'function' && document.contains(trigger)) trigger.focus();
+  }
+
+  async function activatePro() {
+    if (activateBtn.disabled) return;
+    const code = codeInput.value.trim();
+    if (!code) {
+      setCodeMsg('请输入激活码');
+      codeInput.focus();
+      return;
+    }
+    activateBtn.disabled = true;
+    activateBtn.textContent = '激活中…';
+    setCodeMsg('');
+    try {
+      const res = await fetch('/activate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code }),
+      });
+      let data = null;
+      try { data = await res.json(); } catch (_) { /* 非 JSON 响应 */ }
+      if (!res.ok) {
+        const detail = data && typeof data.detail === 'string'
+          ? data.detail
+          : `激活失败（HTTP ${res.status}）`;
+        setCodeMsg(detail);
+        codeInput.focus();
+        codeInput.select();
+        return;
+      }
+
+      if (data && data.usage) applyUsage(data.usage);
+      else await refreshUsage();
+      const wasBlocked = state.quotaBlocked;
+      state.quotaBlocked = false;
+      codeInput.value = '';
+      setCodeMsg('');
+      closeProModal();
+      showToast(data && data.already_active ? 'Pro 已解锁，继续无限处理吧' : 'Pro 已解锁，感谢支持！');
+      if (wasBlocked && state.items.some((it) => it.status === 'pending') && !state.running) {
+        processAll();
+      }
+    } catch (err) {
+      setCodeMsg('网络异常，请检查网络后重试');
+    } finally {
+      activateBtn.disabled = false;
+      activateBtn.textContent = '激活 Pro';
+    }
+  }
+
   // ---------- 文件增删 ----------
   function addFiles(fileListLike) {
     const files = Array.from(fileListLike || []);
@@ -660,14 +1072,17 @@
 
     for (const file of files) {
       const label = file.name || '未命名文件';
-      if (state.items.length >= MAX_FILES) {
-        rejected.push(`最多一次处理 ${MAX_FILES} 张，已忽略「${label}」等文件`);
+      const limit = batchLimit();
+      if (state.items.length >= limit) {
+        rejected.push(isPro()
+          ? `最多一次处理 ${limit} 张，已忽略「${label}」等文件`
+          : `免费版一次最多处理 ${limit} 张，升级 Pro 可处理更多（已忽略「${label}」等文件）`);
         break;
       }
       const typeOk = (file.type && file.type.startsWith('image/')) || ACCEPT_EXT.test(file.name || '');
       if (!typeOk) { rejected.push(`「${label}」不是支持的图片格式`); continue; }
       if (file.size === 0) { rejected.push(`「${label}」是空文件`); continue; }
-      if (file.size > MAX_FILE_BYTES) { rejected.push(`「${label}」超过 ${MAX_FILE_MB}MB 上限`); continue; }
+      if (file.size > maxFileBytes()) { rejected.push(`「${label}」超过 ${maxFileMb()}MB 上限`); continue; }
       const dup = state.items.some((it) =>
         it.file.name === file.name && it.file.size === file.size && it.file.lastModified === file.lastModified);
       if (dup) continue;
@@ -734,6 +1149,7 @@
     }
     state.items = [];
     state.lastRunKey = null;
+    state.quotaBlocked = false;
     render();
   }
 
@@ -900,11 +1316,19 @@
     let maxWidth = null;
     if (maxWidthRaw) {
       maxWidth = Number(maxWidthRaw);
-      if (!Number.isInteger(maxWidth) || maxWidth < MAX_WIDTH_MIN || maxWidth > MAX_WIDTH_MAX) {
-        showToast(`最大宽度需为 ${MAX_WIDTH_MIN}–${MAX_WIDTH_MAX} 的整数，留空表示不缩放`, 'warn');
+      const widthLimit = maxWidthLimit();
+      if (!Number.isInteger(maxWidth) || maxWidth < MAX_WIDTH_MIN || maxWidth > widthLimit) {
+        showToast(`最大宽度需为 ${MAX_WIDTH_MIN}–${widthLimit} 的整数，留空表示不缩放`, 'warn');
         maxWidthInput.focus();
         return;
       }
+    }
+
+    // 已知免费额度为 0：不发起注定 402 的请求，直接展示升级弹窗
+    if (!isPro() && state.usage && state.usage.remaining_today === 0) {
+      state.quotaBlocked = true;
+      openProModal('quota');
+      return;
     }
 
     // 重置上一轮结果
@@ -913,18 +1337,30 @@
       Object.assign(it, { status: 'pending', resultBlob: null, resultUrl: null, resultName: '', resultFormat: '', width: 0, height: 0, error: '' });
     }
     state.running = true;
+    state.quotaBlocked = false;
     state.controller = new AbortController();
     state.lastRunKey = JSON.stringify(options);
     const signal = state.controller.signal;
 
     const total = state.items.length;
     let done = 0;
+    let quotaStopped = false;
     const queue = state.items.slice();
     render();
     updateProgress(0, total);
 
+    const handleQuotaExceeded = () => {
+      state.quotaBlocked = true;
+      if (state.usage && !state.usage.is_pro) {
+        state.usage.remaining_today = 0;
+        state.usage.used_today = state.usage.free_daily_limit;
+        renderQuota();
+      }
+      openProModal('quota');
+    };
+
     const worker = async () => {
-      while (!signal.aborted) {
+      while (!signal.aborted && !quotaStopped) {
         const item = queue.shift();
         if (!item) return;
         item.status = 'processing';
@@ -939,6 +1375,16 @@
           if (maxWidth != null) fd.append('max_width', String(maxWidth));
 
           const res = await fetch('/images/process', { method: 'POST', body: fd, signal });
+          if (res.status === 402) {
+            // 免费额度用尽：停止派发新任务，但让已在处理中的请求正常完成并保留结果
+            item.status = 'pending';
+            item.error = '';
+            if (!quotaStopped) {
+              quotaStopped = true;
+              handleQuotaExceeded();
+            }
+            return;
+          }
           if (!res.ok) {
             let message = `处理失败（HTTP ${res.status}）`;
             try {
@@ -946,6 +1392,19 @@
               if (data && typeof data.detail === 'string') message = data.detail;
             } catch (_) { /* 响应不是 JSON，保留默认文案 */ }
             throw new Error(message);
+          }
+
+          // 并发响应可能乱序：只在剩余额度变少时更新，批次结束后再以 /usage 为准
+          if (!isPro() && state.usage) {
+            const planHeader = res.headers.get('X-Plan');
+            const remainingHeader = res.headers.get('X-Quota-Remaining');
+            if (planHeader === 'free' && remainingHeader != null) {
+              const remaining = Math.max(0, Number(remainingHeader));
+              if (Number.isFinite(remaining) && remaining < (Number(state.usage.remaining_today) || 0)) {
+                state.usage.remaining_today = remaining;
+                renderQuota();
+              }
+            }
           }
 
           const blob = await res.blob();
@@ -988,12 +1447,15 @@
     state.running = false;
     state.controller = null;
     render();
-    if (!aborted && done === total) {
-      const failed = state.items.filter((it) => it.status === 'error').length;
-      if (failed) showToast(`有 ${failed} 张处理失败，可查看原因后重试`, 'warn');
-    } else if (aborted && done > 0) {
-      showToast(`已取消，保留了已完成的 ${done} 张结果`, 'info');
+    if (!quotaStopped) {
+      if (!aborted && done === total) {
+        const failed = state.items.filter((it) => it.status === 'error').length;
+        if (failed) showToast(`有 ${failed} 张处理失败，可查看原因后重试`, 'warn');
+      } else if (aborted && done > 0) {
+        showToast(`已取消，保留了已完成的 ${done} 张结果`, 'info');
+      }
     }
+    refreshUsage();
   }
 
   function cancelProcessing() {
@@ -1029,7 +1491,7 @@
     compareOriginal.src = item.originalUrl;
     compareResult.src = item.resultUrl;
     compareModal.hidden = false;
-    document.body.style.overflow = 'hidden';
+    syncBodyScroll();
     setComparePos(50);
     layoutCompare(item.width, item.height);
     compareClose.focus();
@@ -1038,7 +1500,7 @@
   function closeCompare() {
     compareModal.hidden = true;
     compare.item = null;
-    document.body.style.overflow = '';
+    syncBodyScroll();
     compareOriginal.removeAttribute('src');
     compareResult.removeAttribute('src');
   }
@@ -1224,6 +1686,25 @@
 
   zipBtn.addEventListener('click', downloadAllZip);
 
+  quotaBadge.addEventListener('click', () => {
+    if (isPro()) openProModal('status');
+    else openProModal(state.usage && state.usage.remaining_today === 0 ? 'quota' : 'manual');
+  });
+  proClose.addEventListener('click', closeProModal);
+  proModal.addEventListener('click', (e) => {
+    if (e.target instanceof Element && e.target.hasAttribute('data-close')) closeProModal();
+  });
+  activateBtn.addEventListener('click', activatePro);
+  codeInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      activatePro();
+    }
+  });
+  codeInput.addEventListener('input', () => {
+    if (codeMsg.textContent) setCodeMsg('');
+  });
+
   compareSlider.addEventListener('input', () => setComparePos(Number(compareSlider.value)));
   compareOriginal.addEventListener('load', () => {
     if (compare.item && (!compare.item.width || !compare.item.height)) {
@@ -1244,7 +1725,9 @@
   compareStage.addEventListener('pointercancel', () => { dragging = false; });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !compareModal.hidden) closeCompare();
+    if (e.key !== 'Escape') return;
+    if (!proModal.hidden) closeProModal();
+    else if (!compareModal.hidden) closeCompare();
   });
   window.addEventListener('resize', () => {
     if (compare.item) layoutCompare(compare.item.width, compare.item.height);
@@ -1253,6 +1736,9 @@
   // 初始化
   qualityValue.textContent = qualityRange.value;
   render();
+  renderQuota();
+  renderDropMeta();
+  refreshUsage();
 })();
 </script>
 </body>

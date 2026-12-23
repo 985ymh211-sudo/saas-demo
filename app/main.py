@@ -1,8 +1,8 @@
 """FastAPI 应用入口。
 
 启动流程（lifespan）：
-    1. 初始化 SQLite（仅一张限流计数表，幂等）
-    2. 注册 API 路由
+    1. 初始化 SQLite（限流 / 每日额度 / 激活码 / Pro 激活表，幂等）
+    2. 注册 API 路由（图片处理、额度查询、激活码兑换）
     3. 挂载前端静态页面（打开 http://127.0.0.1:8000/ 即网站首页）
 
 启动命令：uvicorn app.main:app --reload
@@ -15,7 +15,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import settings
 from .database import init_db
-from .routers import images
+from .routers import account, images
 
 # 前端静态资源目录（static/index.html 是网站首页）
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
@@ -57,13 +57,16 @@ app = FastAPI(
     description=(
         "免费在线图片压缩与格式转换：支持 JPG / PNG / WebP / AVIF，"
         "保留透明通道与色彩配置，可等比缩放；图片仅在内存中处理，不保存、不记录。"
-        f"单文件最大 {settings.MAX_UPLOAD_MB}MB。"
+        f"单文件最大 {settings.MAX_UPLOAD_MB}MB。\n\n"
+        f"免费用户每个 IP 每天可处理 {settings.FREE_DAILY_LIMIT} 张；"
+        "输入激活码解锁 Pro 后不限张数、支持更大像素与批量处理。"
     ),
-    version="1.0.0",
+    version="1.1.0",
     lifespan=lifespan,
 )
 
 app.include_router(images.router)
+app.include_router(account.router)
 
 
 @app.middleware("http")

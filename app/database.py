@@ -1,9 +1,11 @@
-"""SQLite 存储：仅保存按 IP 的限流计数（固定时间窗）。
+"""SQLite 存储：限流计数、每日免费额度、激活码与 Pro 激活状态。
 
-用 SQLAlchemy Core 建一张小表；SQLite 开启 WAL 后，多 worker 并发读写也不会互相阻塞。
+用 SQLAlchemy Core 建表；SQLite 开启 WAL 后，多 worker 并发读写也不会互相阻塞。
+所有 UPSERT 都通过方言 insert 实现，默认 SQLite，切 PostgreSQL 时自动兼容。
 """
 from sqlalchemy import (
     Column,
+    DateTime,
     Integer,
     MetaData,
     String,
@@ -19,7 +21,7 @@ from .config import settings
 
 _is_sqlite = settings.DATABASE_URL.startswith("sqlite")
 # UPSERT 是方言相关语法：默认 SQLite，换 PostgreSQL 时自动切换
-_insert = sqlite_insert if _is_sqlite else pg_insert
+dialect_insert = sqlite_insert if _is_sqlite else pg_insert
 
 engine = create_engine(
     settings.DATABASE_URL,
@@ -29,12 +31,46 @@ engine = create_engine(
 
 metadata = MetaData()
 
+# 按 IP 的每分钟固定时间窗限流计数
 rate_limits = Table(
     "rate_limits",
     metadata,
     Column("ip", String(64), primary_key=True),
     Column("window_start", Integer, primary_key=True),
     Column("count", Integer, nullable=False),
+)
+
+# 按 IP + 自然日的免费额度使用计数
+usage = Table(
+    "usage",
+    metadata,
+    Column("ip", String(64), primary_key=True),
+    Column("date", String(10), primary_key=True),  # YYYY-MM-DD（按配置时区）
+    Column("count", Integer, nullable=False),
+)
+
+# 激活码：一码一用，首次兑换后绑定到 IP
+activation_codes = Table(
+    "activation_codes",
+    metadata,
+    Column("code", String(32), primary_key=True),  # 规范化后的 XXXX-XXXX-XXXX
+    Column("plan", String(16), nullable=False),  # monthly / lifetime
+    Column("status", String(16), nullable=False),  # unused / used / revoked
+    Column("expires_at", DateTime, nullable=True),  # 激活码本身的有效期（UTC，NULL=永不过期）
+    Column("created_at", DateTime, nullable=False),
+    Column("used_at", DateTime, nullable=True),
+    Column("used_by_ip", String(64), nullable=True),
+)
+
+# 按 IP 保存的 Pro 激活状态（服务端为准，比 localStorage 可靠）
+activated_ips = Table(
+    "activated_ips",
+    metadata,
+    Column("ip", String(64), primary_key=True),
+    Column("code", String(32), nullable=False),  # 使用的激活码
+    Column("plan", String(16), nullable=False),  # monthly / lifetime
+    Column("activated_at", DateTime, nullable=False),
+    Column("expires_at", DateTime, nullable=True),  # Pro 到期时间（UTC，NULL=终身）
 )
 
 if _is_sqlite:
@@ -59,7 +95,7 @@ def hit_rate_limit(ip: str, window_start: int, limit: int) -> tuple[bool, int]:
     返回 (是否超限, 本窗口剩余可用次数)。并发安全：依赖 SQLite 的原子 UPSERT。
     """
     stmt = (
-        _insert(rate_limits)
+        dialect_insert(rate_limits)
         .values(ip=ip, window_start=window_start, count=1)
         .on_conflict_do_update(
             index_elements=[rate_limits.c.ip, rate_limits.c.window_start],

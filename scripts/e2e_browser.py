@@ -1,17 +1,22 @@
-"""浏览器端到端测试（可选）：真实 Chrome 跑完整用户流程。
+"""浏览器端到端测试（可选）：真实 Chrome 跑完整用户流程与商业闭环。
 
 用法：
     pip install playwright
     python scripts/e2e_browser.py
 
 脚本会自动：
-    1. 在空闲端口启动一个临时服务（独立临时数据库、关闭限流）
-    2. 用本机 Chrome 完成：选图 → 压缩 → 对比滑杆 → 改宽度重跑 → ZIP 下载校验
-    3. 检查页面无 JS 报错，最后关闭服务并清理临时文件
+    1. 在空闲端口启动一个临时服务（独立临时数据库、关闭限流、免费额度设为 4 张）
+    2. 生成一个终身 Pro 激活码
+    3. 用本机 Chrome 完成：
+       选图（免费批量限制 3 张）→ 压缩 → 对比滑杆 → 改宽度重跑
+       → 额度用尽触发 402 升级弹窗 → 错误激活码被拒绝 → 正确激活码解锁 Pro
+       → 自动继续处理 → Pro 状态与批量上限解锁 → ZIP 下载校验
+    4. 检查页面无 JS 报错，最后关闭服务并清理临时文件
 """
 from __future__ import annotations
 
 import io
+import json
 import os
 import socket
 import subprocess
@@ -44,6 +49,29 @@ def wait_for_server(base: str, timeout: float = 20.0) -> None:
         except OSError:
             time.sleep(0.25)
     raise RuntimeError("服务启动超时")
+
+
+def generate_code(env: dict[str, str]) -> str:
+    """用本地脚本在同一个临时数据库里生成一个终身激活码。"""
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts" / "generate_codes.py"),
+            "-n",
+            "1",
+            "--plan",
+            "lifetime",
+            "--json",
+        ],
+        cwd=str(ROOT),
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"生成激活码失败：{proc.stderr or proc.stdout}")
+    return json.loads(proc.stdout)["codes"][0]
 
 
 def make_test_images(folder: Path) -> list[str]:
@@ -79,7 +107,12 @@ def make_test_images(folder: Path) -> list[str]:
     p3 = folder / "gradient.png"
     img3.save(p3, "PNG")
 
-    return [str(p1), str(p2), str(p3)]
+    # 4) 第 4 张：免费版一次最多 3 张，用于验证限制与 Pro 解锁
+    img4 = Image.new("RGB", (120, 80), (30, 144, 255))
+    p4 = folder / "extra.png"
+    img4.save(p4, "PNG")
+
+    return [str(p1), str(p2), str(p3), str(p4)]
 
 
 def run() -> None:
@@ -97,6 +130,8 @@ def run() -> None:
         **os.environ,
         "DATABASE_URL": f"sqlite:///{(tmp_path / 'e2e.db').as_posix()}",
         "RATE_LIMIT_PER_MINUTE": "0",
+        "ACTIVATION_RATE_LIMIT_PER_MINUTE": "0",
+        "FREE_DAILY_LIMIT": "4",
     }
     server = subprocess.Popen(
         [sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", str(port)],
@@ -110,6 +145,7 @@ def run() -> None:
     try:
         wait_for_server(base)
         files = make_test_images(tmp_path)
+        valid_code = generate_code(env)
 
         with sync_playwright() as p:
             try:
@@ -118,17 +154,36 @@ def run() -> None:
                 browser = p.chromium.launch(headless=True)
             context = browser.new_context(viewport={"width": 1280, "height": 1000}, accept_downloads=True)
             page = context.new_page()
+            page.set_default_timeout(15000)
             page.on("pageerror", lambda e: errors.append(f"pageerror: {e}"))
-            page.on("console", lambda m: errors.append(f"console.error: {m.text}") if m.type == "error" else None)
+
+            def on_console(msg):
+                if msg.type != "error":
+                    return
+                text = msg.text
+                # 402 / 400 是流程中预期会出现的业务响应，浏览器会记录一条资源加载错误，忽略即可
+                if "Failed to load resource" in text and ("402" in text or "400" in text):
+                    return
+                errors.append(f"console.error: {text}")
+
+            page.on("console", on_console)
 
             page.goto(base + "/", wait_until="load")
             assert page.title().startswith("图片压缩工具")
             assert page.locator("#processBtn").is_disabled()
 
-            # 选文件
+            # 顶部额度显示：今日免费剩余 4 张
+            page.wait_for_selector("#quotaText:has-text('4')", timeout=10000)
+            quota_text = page.locator("#quotaBadge").inner_text()
+            assert "今日免费剩余" in quota_text and "4" in quota_text, quota_text
+            assert "免费每次最多 3 张" in page.locator("#dropMeta").inner_text()
+
+            # 免费版一次最多选 3 张：传 4 张只接受前 3 张并提示
             page.set_input_files("#fileInput", files)
             page.wait_for_selector(".file-row")
             assert page.locator(".file-row").count() == 3
+            page.wait_for_selector("#toast.show")
+            assert "免费版一次最多处理 3 张" in page.locator("#toast").inner_text()
 
             # 选 PNG 时质量滑块禁用
             page.select_option("#formatSelect", "PNG")
@@ -136,7 +191,7 @@ def run() -> None:
             page.select_option("#formatSelect", "AUTO")
             assert not page.locator("#qualityRange").is_disabled()
 
-            # 开始压缩
+            # 第一轮：免费处理 3 张（剩余 4 → 1）
             page.click("#processBtn")
             page.wait_for_selector(".result-row .badge", timeout=30000)
             page.wait_for_selector("#processBtn:not([disabled])", timeout=30000)
@@ -144,6 +199,8 @@ def run() -> None:
             metas = page.locator(".result-row .result-meta").all_inner_texts()
             assert len(metas) == 3 and all("→" in m for m in metas), metas
             assert any("400×600" in m for m in metas), "EXIF 旋转后的尺寸应为 400×600"
+            page.wait_for_selector("#quotaText:has-text('1')", timeout=10000)
+            assert "今日免费剩余" in page.locator("#quotaBadge").inner_text()
 
             # 对比弹窗：打开 → 拖动滑杆 → Esc 关闭
             page.locator(".result-row button:has-text('对比')").first.click()
@@ -159,15 +216,7 @@ def run() -> None:
             page.keyboard.press("Escape")
             assert page.locator("#compareModal").is_hidden()
 
-            # 改最大宽度 → 提示设置已变更 → 重新处理
-            page.fill("#maxWidthInput", "200")
-            assert page.locator("#staleHint").is_visible()
-            page.click("#processBtn")
-            page.wait_for_selector("#processBtn:not([disabled])", timeout=30000)
-            page.locator(".result-row .result-meta", has_text="200×").first.wait_for(timeout=30000)
-            page.wait_for_timeout(200)
-
-            # 批量下载 ZIP 并校验内容
+            # 批量下载 ZIP 并校验内容（此时 3 张都已完成）
             with page.expect_download(timeout=15000) as download_info:
                 page.click("#zipBtn")
             zip_path = tmp_path / "download.zip"
@@ -184,10 +233,65 @@ def run() -> None:
                 page.locator(".result-row a:has-text('下载')").first.click()
             assert single.value.suggested_filename == "透明圆.png"
 
+            # 改最大宽度 → 提示设置已变更 → 重跑：剩余 1 张，第 2 张触发 402
+            page.fill("#maxWidthInput", "200")
+            assert page.locator("#staleHint").is_visible()
+            page.click("#processBtn")
+            page.wait_for_selector("#proModal:not([hidden])", timeout=30000)
+            page.wait_for_selector("#processBtn:not([disabled])", timeout=30000)
+            assert page.locator("#proTitle").inner_text() == "今日免费额度已用完"
+            assert "4" in page.locator("#proLead").inner_text()
+            page.wait_for_selector("#quotaText:has-text('0')", timeout=10000)
+            assert page.locator(".result-row").count() == 3
+            assert page.locator(".result-row .badge").count() == 1, "额度用尽时应保留已完成的那 1 张"
+            assert page.locator(".result-row", has_text="等待处理").count() == 2
+
+            # 升级弹窗：权益、定价、PayPal 收款入口、激活码输入框
+            assert page.locator("#proBenefits li").count() >= 3
+            assert page.locator("#priceMonthly").inner_text() == "$4.99"
+            assert page.locator("#priceLifetime").inner_text() == "$29"
+            for selector in ("#payMonthly", "#payLifetime"):
+                href = page.locator(selector).get_attribute("href") or ""
+                assert href.startswith("https://www.paypal.com/"), href
+                assert page.locator(selector).get_attribute("target") == "_blank"
+
+            # 错误激活码 → 拒绝并提示，弹窗保持打开
+            page.fill("#codeInput", "AAAA-BBBB-CCCC")
+            page.click("#activateBtn")
+            page.wait_for_selector("#codeMsg:has-text('无效')", timeout=10000)
+            assert "激活码" in page.locator("#codeMsg").inner_text()
+            assert not page.locator("#proModal").is_hidden()
+
+            # 正确激活码（小写且不带连字符）→ 解锁 Pro → 自动继续处理剩余图片
+            page.fill("#codeInput", valid_code.replace("-", "").lower())
+            page.click("#activateBtn")
+            page.wait_for_selector("#proModal", state="hidden", timeout=15000)
+            page.wait_for_selector("#quotaBadge.is-pro", timeout=10000)
+            assert "Pro 已解锁" in page.locator("#quotaBadge").inner_text()
+            page.locator(".result-row .badge").nth(2).wait_for(timeout=30000)
+            page.wait_for_selector("#processBtn:not([disabled])", timeout=30000)
+            assert page.locator(".result-row .badge").count() == 3, "激活后应自动继续处理完 3 张"
+            assert page.locator(".result-row .result-meta", has_text="200×").count() == 3
+            assert "最多 30 张" in page.locator("#dropMeta").inner_text()
+
+            # 点击顶部 Pro 状态可查看当前方案，不显示额度提示
+            page.click("#quotaBadge")
+            page.wait_for_selector("#proModal:not([hidden])")
+            assert page.locator("#proActive").is_visible()
+            assert page.locator("#proUpgrade").is_hidden()
+            assert "终身 Pro" in page.locator("#proActive").inner_text()
+            page.click("#proClose")
+            page.wait_for_selector("#proModal", state="hidden")
+
+            # Pro 解锁批量上限：可以一次再选第 4 张（免费版只能 3 张）
+            page.set_input_files("#fileInput", files[3])
+            page.locator(".file-row").nth(3).wait_for(timeout=10000)
+            assert page.locator(".file-row").count() == 4
+
             browser.close()
 
         assert not errors, f"浏览器报错：{errors}"
-        print("E2E OK：选图 → 压缩 → 对比 → 缩放重跑 → ZIP 下载校验 全部通过")
+        print("E2E OK：免费额度 → 402 升级弹窗 → 错误码拒绝 → 激活 Pro → 自动续处理与批量解锁 全部通过")
     finally:
         server.terminate()
         try:
