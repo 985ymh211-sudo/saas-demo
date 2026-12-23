@@ -1,134 +1,1259 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>图片压缩工具</title>
-
-<link href="https://unpkg.com/daisyui@5/daisyui.css" rel="stylesheet" type="text/css" />
-<script src="https://unpkg.com/@tailwindcss/browser@4/dist/index.global.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/alpinejs/3.14.9/cdn.min.js"></script>
-
+<title>图片压缩工具 · 在线压缩 JPG/PNG/WebP/AVIF，免费且不保存图片</title>
+<meta name="description" content="免费在线图片压缩与格式转换工具：支持 JPG、PNG、WebP、AVIF 互转，保留透明通道与色彩配置，可批量压缩、等比缩放。图片仅在内存中处理，不保存、不记录，无需注册。">
+<meta property="og:title" content="图片压缩工具 · 免费在线压缩与格式转换">
+<meta property="og:description" content="支持 JPG / PNG / WebP / AVIF，保留透明通道，批量处理与打包下载。图片不保存、不记录。">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#4f46e5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Cpath d='M32 46V20M20 32l12-12 12 12' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
 <style>
-  [x-cloak] { display: none !important; }
-  .hint { font-size: 13px; color: #6b7280; }
-  #dropZone.dragover { border-color: #7c3aed; background: #f5f3ff; }
+  :root {
+    --bg: #f5f6fa;
+    --surface: #ffffff;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --text: #111827;
+    --text-2: #4b5563;
+    --text-3: #6b7280;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --primary-soft: #eef2ff;
+    --success: #047857;
+    --success-soft: #ecfdf5;
+    --warning: #b45309;
+    --warning-soft: #fffbeb;
+    --danger: #b91c1c;
+    --danger-soft: #fef2f2;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  a { color: var(--primary); }
+  [hidden] { display: none !important; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+  .container { width: 100%; max-width: 920px; margin: 0 auto; padding: 0 20px; }
+
+  /* ---------- 顶栏 ---------- */
+  .site-header {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(255, 255, 255, .86);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 56px; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+  .brand-mark {
+    width: 32px; height: 32px; border-radius: 10px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    display: inline-flex; align-items: center; justify-content: center; color: #fff;
+    flex: none;
+  }
+  .brand-name { font-weight: 700; font-size: 15.5px; letter-spacing: -.01em; }
+  .header-note { font-size: 12.5px; color: var(--text-3); }
+
+  /* ---------- Hero ---------- */
+  .hero { text-align: center; padding: 36px 0 22px; }
+  .hero h1 { margin: 0 0 10px; font-size: clamp(26px, 4.6vw, 38px); line-height: 1.2; letter-spacing: -.025em; font-weight: 800; }
+  .hero p { margin: 0 auto; max-width: 620px; color: var(--text-2); font-size: 14.5px; }
+
+  /* ---------- 主卡片 ---------- */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 28px rgba(16, 24, 40, .06);
+    padding: 24px;
+  }
+
+  /* ---------- 拖拽区 ---------- */
+  .dropzone {
+    border: 2px dashed var(--border-strong);
+    border-radius: 16px;
+    padding: 34px 20px;
+    text-align: center;
+    cursor: pointer;
+    background: #fbfbff;
+    transition: border-color .15s, background .15s;
+  }
+  .dropzone:hover { border-color: var(--primary); background: var(--primary-soft); }
+  .dropzone.dragover { border-color: var(--primary); background: var(--primary-soft); }
+  .dropzone:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .drop-icon {
+    width: 52px; height: 52px; margin: 0 auto 12px;
+    border-radius: 50%;
+    background: var(--primary-soft);
+    color: var(--primary);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .drop-title { margin: 0; font-size: 15px; font-weight: 600; }
+  .link-like { color: var(--primary); font-weight: 600; }
+  .drop-sub { margin: 6px 0 0; font-size: 13px; color: var(--text-2); }
+  .drop-meta { margin: 4px 0 0; font-size: 12px; color: var(--text-3); }
+  .dropzone.compact {
+    padding: 14px 16px;
+    display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+    text-align: left;
+  }
+  .dropzone.compact .drop-icon { width: 34px; height: 34px; margin: 0; }
+  .dropzone.compact .drop-icon svg { width: 18px; height: 18px; }
+  .dropzone.compact .drop-sub,
+  .dropzone.compact .drop-meta { display: none; }
+  .dropzone.compact .drop-title { font-size: 13.5px; font-weight: 500; color: var(--text-2); }
+
+  /* ---------- 已选文件列表 ---------- */
+  .file-panel { margin-top: 14px; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: #fff; }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 14px;
+    background: #f9fafb;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px; color: var(--text-2);
+  }
+  .panel-title { font-weight: 600; }
+  .text-btn {
+    border: none; background: none; padding: 2px 6px; border-radius: 6px;
+    color: var(--text-2); font-size: 12.5px; cursor: pointer;
+  }
+  .text-btn:hover { color: var(--danger); background: var(--danger-soft); }
+  .text-btn:disabled { opacity: .4; cursor: not-allowed; background: none; color: var(--text-2); }
+  .text-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+  .file-list { max-height: 224px; overflow-y: auto; }
+  .file-row { display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-bottom: 1px solid var(--border); }
+  .file-row:last-child { border-bottom: none; }
+  .thumb {
+    width: 40px; height: 40px; flex: none;
+    border-radius: 8px; object-fit: contain;
+    background: #f3f4f6; border: 1px solid var(--border);
+  }
+  .file-meta { min-width: 0; flex: 1; }
+  .file-name { font-size: 13.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-size { font-size: 12px; color: var(--text-3); }
+  .icon-btn {
+    width: 28px; height: 28px; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: none; border-radius: 8px; background: transparent;
+    color: var(--text-3); font-size: 18px; line-height: 1; cursor: pointer;
+  }
+  .icon-btn:hover { background: var(--danger-soft); color: var(--danger); }
+  .icon-btn:disabled { opacity: .35; cursor: not-allowed; background: transparent; color: var(--text-3); }
+  .icon-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+  /* ---------- 选项 ---------- */
+  .options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px 16px;
+    margin-top: 20px;
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .field label { display: flex; align-items: baseline; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+  .field output { font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; }
+  .field select,
+  .field input[type="number"] {
+    width: 100%; height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    background: #fff;
+    font-size: 14px;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .field select {
+    appearance: none; -webkit-appearance: none;
+    padding-right: 34px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    cursor: pointer;
+  }
+  .field select:focus,
+  .field input[type="number"]:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, .15); }
+  .field select:disabled,
+  .field input:disabled { background-color: #f9fafb; color: var(--text-3); cursor: not-allowed; }
+  .field input[type="range"] { width: 100%; height: 24px; accent-color: var(--primary); cursor: pointer; }
+  .field input[type="range"]:disabled { cursor: not-allowed; opacity: .5; }
+  .field-hint { margin: 0; font-size: 12px; color: var(--text-3); min-height: 18px; }
+  .field.is-disabled label { color: var(--text-3); }
+
+  .actions-row { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+  .stale-hint {
+    margin: 0 auto 0 0;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--warning-soft);
+    color: var(--warning);
+    font-size: 12.5px;
+  }
+
+  /* ---------- 按钮 ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 40px; padding: 0 18px;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--text);
+    font-size: 14px; font-weight: 600;
+    text-decoration: none; white-space: nowrap;
+    cursor: pointer;
+    transition: background .15s, border-color .15s, box-shadow .15s, transform .05s;
+  }
+  .btn:hover { background: #f9fafb; }
+  .btn:active { transform: translateY(1px); }
+  .btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(79, 70, 229, .3); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; margin-left: auto; }
+  .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+  .btn-ghost { background: transparent; }
+  .btn-sm { height: 32px; padding: 0 12px; font-size: 13px; border-radius: 8px; }
+
+  /* ---------- 进度 ---------- */
+  .progress-wrap { margin-top: 16px; }
+  .progress-track { height: 8px; border-radius: 999px; background: #e5e7eb; overflow: hidden; }
+  .progress-bar {
+    height: 100%; width: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #6366f1, #8b5cf6);
+    transition: width .25s ease;
+  }
+  .progress-text { margin: 8px 0 0; font-size: 12.5px; color: var(--text-2); }
+
+  /* ---------- 汇总 ---------- */
+  .summary-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    margin-top: 16px; padding: 10px 14px;
+    border: 1px solid #a7f3d0; border-radius: 12px;
+    background: var(--success-soft);
+    color: #065f46;
+    font-size: 13.5px; font-weight: 500;
+  }
+  .summary-bar.is-warn { border-color: #fde68a; background: var(--warning-soft); color: #92400e; }
+
+  /* ---------- 结果列表 ---------- */
+  .result-list { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  .result-list:empty { margin-top: 0; }
+  .result-row {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center; gap: 14px;
+    padding: 10px 12px;
+    border: 1px solid var(--border); border-radius: 12px;
+    background: #fff;
+  }
+  .result-row.is-error { border-color: #fecaca; background: var(--danger-soft); }
+  .result-thumbs { display: flex; align-items: center; gap: 6px; }
+  .result-thumbs .arrow { color: var(--text-3); font-size: 13px; }
+  .thumb-lg {
+    width: 48px; height: 48px; flex: none;
+    border-radius: 8px; object-fit: contain;
+    background: #f3f4f6; border: 1px solid var(--border);
+  }
+  .thumb-placeholder {
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-3); font-size: 12px;
+  }
+  .result-info { min-width: 0; }
+  .result-name { font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .result-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 3px; font-size: 12.5px; color: var(--text-2); }
+  .result-error { font-size: 12.5px; color: var(--danger); overflow-wrap: anywhere; }
+  .result-actions { display: flex; align-items: center; gap: 8px; }
+  .result-actions .btn-primary { margin-left: 0; }
+  .badge {
+    display: inline-flex; align-items: center; height: 20px; padding: 0 7px;
+    border-radius: 999px; font-size: 11.5px; font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .badge-success { background: var(--success-soft); color: var(--success); }
+  .badge-warn { background: var(--warning-soft); color: var(--warning); }
+  .badge-neutral { background: #f3f4f6; color: var(--text-2); }
+  .tag {
+    padding: 1px 6px; border-radius: 6px;
+    background: var(--primary-soft); color: var(--primary);
+    font-size: 11px; font-weight: 600; letter-spacing: .02em;
+  }
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid #c7d2fe; border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---------- 特点 ---------- */
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0 8px; }
+  .feature {
+    display: flex; flex-direction: column; gap: 2px;
+    padding: 14px 16px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  }
+  .feature strong { font-size: 13px; }
+  .feature span { font-size: 12px; color: var(--text-3); line-height: 1.5; }
+
+  /* ---------- 页脚 ---------- */
+  .site-footer { margin-top: auto; padding: 28px 0 32px; text-align: center; font-size: 12.5px; color: var(--text-3); }
+  .site-footer p { margin: 4px 0; }
+  .site-footer a { color: var(--text-2); }
+
+  /* ---------- 对比弹窗 ---------- */
+  .modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .modal-backdrop { position: absolute; inset: 0; background: rgba(15, 23, 42, .62); }
+  .modal-card {
+    position: relative;
+    width: min(880px, 100%);
+    max-height: calc(100vh - 32px);
+    overflow: auto;
+    display: flex; flex-direction: column; gap: 12px;
+    padding: 18px 20px 20px;
+    background: #fff; border-radius: 18px;
+    box-shadow: 0 24px 64px rgba(15, 23, 42, .28);
+  }
+  .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .modal-title { margin: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+  .modal-info { margin: 3px 0 0; font-size: 12.5px; color: var(--text-2); }
+  .compare-viewport {
+    display: flex; justify-content: center;
+    padding: 10px; border-radius: 12px;
+    background: #f3f4f6; overflow: hidden;
+  }
+  .compare-stage {
+    position: relative; flex: none;
+    overflow: hidden; border-radius: 8px;
+    background: repeating-conic-gradient(#e5e7eb 0% 25%, #f9fafb 0% 50%) 50% / 16px 16px;
+    line-height: 0;
+    cursor: ew-resize;
+    touch-action: none;
+    user-select: none;
+  }
+  .compare-stage img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: fill;
+    pointer-events: none;
+    -webkit-user-drag: none;
+  }
+  .compare-tag {
+    position: absolute; top: 8px; z-index: 2;
+    padding: 2px 8px; border-radius: 999px;
+    background: rgba(15, 23, 42, .62); color: #fff;
+    font-size: 11px; font-weight: 600; line-height: 1.5;
+  }
+  .tag-left { left: 8px; }
+  .tag-right { right: 8px; }
+  .compare-handle {
+    position: absolute; top: 0; bottom: 0; left: 50%; z-index: 2;
+    width: 2px; margin-left: -1px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, .18);
+    pointer-events: none;
+  }
+  .compare-handle::after {
+    content: ''; position: absolute; top: 50%; left: 50%;
+    width: 34px; height: 34px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%; background: #fff;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, .28);
+  }
+  .compare-handle::before {
+    content: '⇄'; position: absolute; top: 50%; left: 50%; z-index: 1;
+    transform: translate(-50%, -52%);
+    color: var(--primary); font-size: 15px; line-height: 1;
+  }
+  .compare-slider { width: 100%; accent-color: var(--primary); cursor: pointer; }
+
+  /* ---------- 轻提示 ---------- */
+  .toast {
+    position: fixed; left: 50%; bottom: 28px; z-index: 80;
+    max-width: min(560px, calc(100vw - 32px));
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: #1f2937; color: #fff;
+    font-size: 13px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, .25);
+    opacity: 0; pointer-events: none;
+    transform: translate(-50%, 16px);
+    transition: opacity .2s, transform .2s;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.warn { background: #92400e; }
+  .toast.error { background: #b91c1c; }
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width: 720px) {
+    .features { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .container { padding: 0 14px; }
+    .hero { padding: 24px 0 16px; }
+    .card { padding: 16px; border-radius: 16px; }
+    .dropzone { padding: 26px 14px; }
+    .result-row { grid-template-columns: auto minmax(0, 1fr); }
+    .result-actions { grid-column: 1 / -1; justify-content: flex-end; }
+    .actions-row { flex-wrap: wrap; }
+    .actions-row .btn-primary { margin-left: 0; flex: 1; }
+    .stale-hint { flex-basis: 100%; margin-right: 0; }
+    .modal-card { padding: 14px; }
+  }
+  @media (max-width: 560px) {
+    .header-note { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
 </style>
 </head>
-<body class="bg-base-200 text-base-content min-h-screen">
+<body>
 
-<header class="navbar bg-base-100 border-b border-base-300 px-6">
-  <div class="flex-1">
-    <span class="text-lg font-semibold text-primary">图片压缩工具</span>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="图片压缩工具 首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+      </span>
+      <span class="brand-name">图片压缩工具</span>
+    </a>
+    <span class="header-note">免费 · 无需登录 · 不保存图片</span>
   </div>
 </header>
 
-<main class="max-w-3xl mx-auto p-4 flex flex-col gap-4">
-
-  <section class="card bg-base-100 border border-base-300 shadow-sm">
-    <h2 class="card-title mb-1">压缩 / 转换图片</h2>
-    <p class="hint mb-4">拖拽图片到这里，或点击选择。支持 JPG / PNG / WebP，可多张批量处理。</p>
-
-    <!-- 拖拽上传区 -->
-    <div id="dropZone" class="border-2 border-dashed border-base-300 rounded-box p-10 text-center cursor-pointer hover:border-primary transition">
-      <p id="dropHint" class="text-base-content/60">拖拽图片到这里，或 <span class="text-primary font-medium">点击选择</span></p>
-      <input type="file" id="fileInput" accept="image/*" multiple class="hidden">
-    </div>
-
-    <!-- 选项 -->
-    <div class="flex gap-4 items-center flex-wrap mt-5">
-      <select id="imgFormat" class="select select-bordered">
-        <option value="WEBP">WebP（推荐）</option>
-        <option value="JPEG">JPEG</option>
-        <option value="PNG">PNG（无损）</option>
-      </select>
-      <div class="flex items-center gap-2">
-        <span class="text-sm">质量</span>
-        <input type="range" id="imgQuality" min="1" max="100" value="80" class="range range-primary w-40">
-        <span class="text-sm font-medium" id="qualityLabel">80</span>
-      </div>
-      <button class="btn btn-primary" onclick="processAll()">开始处理</button>
-    </div>
-
-    <!-- 结果列表 -->
-    <div id="resultList" class="mt-4 flex flex-col gap-2"></div>
+<main class="container">
+  <section class="hero">
+    <h1>把图片压小，清晰依旧</h1>
+    <p>在线压缩与格式转换：支持 JPG / PNG / WebP / AVIF，保留透明通道与色彩配置，可批量处理、等比缩放。</p>
   </section>
 
+  <section class="card" aria-labelledby="toolTitle">
+    <h2 id="toolTitle" class="sr-only">上传并压缩图片</h2>
+
+    <div id="dropZone" class="dropzone" role="button" tabindex="0" aria-label="拖拽图片到这里，或点击选择文件">
+      <div class="drop-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      </div>
+      <p class="drop-title" id="dropTitle"></p>
+      <p class="drop-sub">也可以直接粘贴截图（Ctrl / ⌘ + V）</p>
+      <p class="drop-meta">支持 JPG / PNG / WebP / AVIF / GIF / BMP / TIFF · 单张最大 25MB · 最多 30 张</p>
+      <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp,image/tiff,.jpg,.jpeg,.png,.webp,.avif,.gif,.bmp,.tif,.tiff" multiple class="sr-only" tabindex="-1">
+    </div>
+
+    <div id="filePanel" class="file-panel" hidden>
+      <div class="panel-head">
+        <span id="fileSummary" class="panel-title"></span>
+        <button type="button" id="clearBtn" class="text-btn">清空</button>
+      </div>
+      <div id="fileList" class="file-list"></div>
+    </div>
+
+    <div class="options">
+      <div class="field">
+        <label for="formatSelect">输出格式</label>
+        <select id="formatSelect">
+          <option value="AUTO" selected>保持原格式（推荐）</option>
+          <option value="WEBP">WebP（体积更小）</option>
+          <option value="JPEG">JPEG（兼容性好）</option>
+          <option value="PNG">PNG（无损）</option>
+          <option value="AVIF">AVIF（最小，较慢）</option>
+        </select>
+        <p class="field-hint">GIF / BMP / TIFF 转 WebP</p>
+      </div>
+      <div class="field" id="qualityField">
+        <label for="qualityRange">质量 <output id="qualityValue" for="qualityRange">80</output></label>
+        <input type="range" id="qualityRange" min="1" max="100" value="80" step="1">
+        <p class="field-hint" id="qualityHint">数值越低体积越小，画质损失越多</p>
+      </div>
+      <div class="field">
+        <label for="maxWidthInput">最大宽度（可选）</label>
+        <input type="number" id="maxWidthInput" min="16" max="16384" step="1" inputmode="numeric" placeholder="不缩放">
+        <p class="field-hint">留空不缩放；只缩小，不放大</p>
+      </div>
+    </div>
+
+    <div class="actions-row">
+      <p id="staleHint" class="stale-hint" hidden>设置已变更，点击「开始压缩」重新处理即可生效。</p>
+      <button type="button" id="cancelBtn" class="btn btn-ghost" hidden>取消</button>
+      <button type="button" id="processBtn" class="btn btn-primary" disabled>开始压缩</button>
+    </div>
+
+    <div id="progressWrap" class="progress-wrap" hidden>
+      <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
+      <p id="progressText" class="progress-text" role="status" aria-live="polite"></p>
+    </div>
+
+    <div id="summaryBar" class="summary-bar" hidden>
+      <span id="summaryText"></span>
+      <button type="button" id="zipBtn" class="btn btn-sm">下载全部 (ZIP)</button>
+    </div>
+
+    <div id="resultList" class="result-list"></div>
+  </section>
+
+  <section class="features" aria-label="产品特点">
+    <div class="feature"><strong>图片不落盘</strong><span>只在服务器内存中处理，不保存、不记录、不分享</span></div>
+    <div class="feature"><strong>透明通道不丢失</strong><span>PNG 转 WebP / AVIF 保留透明底，转 JPG 自动垫白</span></div>
+    <div class="feature"><strong>方向不跑偏，隐私更干净</strong><span>自动按 EXIF 旋转，并清除 GPS 等元数据</span></div>
+  </section>
 </main>
 
+<footer class="site-footer">
+  <div class="container">
+    <p>图片仅用于本次处理，完成后不会保存在服务器上 · 单张上限 25MB</p>
+    <p><a href="/docs" target="_blank" rel="noopener">API 文档</a></p>
+  </div>
+</footer>
+
+<!-- 原图 / 压缩后对比弹窗 -->
+<div id="compareModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="compareTitle">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <h3 id="compareTitle" class="modal-title"></h3>
+        <p id="compareInfo" class="modal-info"></p>
+      </div>
+      <button type="button" id="compareClose" class="icon-btn" aria-label="关闭对比">×</button>
+    </div>
+    <div id="compareViewport" class="compare-viewport">
+      <div id="compareStage" class="compare-stage">
+        <img id="compareOriginal" alt="原图" draggable="false">
+        <img id="compareResult" alt="压缩后" draggable="false">
+        <span class="compare-tag tag-left">原图</span>
+        <span class="compare-tag tag-right">压缩后</span>
+        <div id="compareHandle" class="compare-handle" aria-hidden="true"></div>
+      </div>
+    </div>
+    <label class="sr-only" for="compareSlider">拖动对比原图与压缩后</label>
+    <input type="range" id="compareSlider" class="compare-slider" min="0" max="100" value="50" step="0.1">
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
 <script>
-  let selectedFiles = [];
-  const dropZone = document.getElementById('dropZone');
-  const fileInput = document.getElementById('fileInput');
+(() => {
+  'use strict';
 
-  dropZone.addEventListener('click', () => fileInput.click());
-  dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
-  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
-  dropZone.addEventListener('drop', (e) => { e.preventDefault(); dropZone.classList.remove('dragover'); addFiles(e.dataTransfer.files); });
-  fileInput.addEventListener('change', () => addFiles(fileInput.files));
+  // ===== 与后端默认配置保持一致 =====
+  const MAX_FILE_MB = 25;
+  const MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024;
+  const MAX_FILES = 30;
+  const CONCURRENCY = 3;
+  const MAX_WIDTH_MIN = 16;
+  const MAX_WIDTH_MAX = 16384;
+  const ACCEPT_EXT = /\.(jpe?g|png|webp|avif|gif|bmp|tiff?)$/i;
 
-  document.getElementById('imgQuality').addEventListener('input', (e) => {
-    document.getElementById('qualityLabel').textContent = e.target.value;
-  });
+  const $ = (id) => document.getElementById(id);
 
-  function addFiles(fileList) {
-    for (const f of fileList) {
-      if (f.type && f.type.startsWith('image/')) selectedFiles.push(f);
+  const dropZone = $('dropZone');
+  const fileInput = $('fileInput');
+  const dropTitle = $('dropTitle');
+  const filePanel = $('filePanel');
+  const fileSummary = $('fileSummary');
+  const fileList = $('fileList');
+  const clearBtn = $('clearBtn');
+  const formatSelect = $('formatSelect');
+  const qualityField = $('qualityField');
+  const qualityRange = $('qualityRange');
+  const qualityValue = $('qualityValue');
+  const qualityHint = $('qualityHint');
+  const maxWidthInput = $('maxWidthInput');
+  const processBtn = $('processBtn');
+  const cancelBtn = $('cancelBtn');
+  const staleHint = $('staleHint');
+  const progressWrap = $('progressWrap');
+  const progressBar = $('progressBar');
+  const progressText = $('progressText');
+  const summaryBar = $('summaryBar');
+  const summaryText = $('summaryText');
+  const zipBtn = $('zipBtn');
+  const resultList = $('resultList');
+  const toastEl = $('toast');
+
+  const compareModal = $('compareModal');
+  const compareTitle = $('compareTitle');
+  const compareInfo = $('compareInfo');
+  const compareViewport = $('compareViewport');
+  const compareStage = $('compareStage');
+  const compareOriginal = $('compareOriginal');
+  const compareResult = $('compareResult');
+  const compareHandle = $('compareHandle');
+  const compareSlider = $('compareSlider');
+  const compareClose = $('compareClose');
+
+  const state = {
+    items: [],
+    running: false,
+    controller: null,
+    nextId: 1,
+    lastRunKey: null,
+  };
+
+  // ---------- 小工具 ----------
+  function h(tag, attrs = {}, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, value] of Object.entries(attrs)) {
+      if (value == null || value === false) continue;
+      if (key === 'class') node.className = value;
+      else if (key === 'text') node.textContent = value;
+      else if (key.startsWith('on') && typeof value === 'function') node.addEventListener(key.slice(2), value);
+      else node.setAttribute(key, value === true ? '' : String(value));
     }
-    document.getElementById('dropHint').innerHTML = selectedFiles.length
-      ? '已选 <b>' + selectedFiles.length + '</b> 张图片，继续拖拽或点击可添加'
-      : '拖拽图片到这里，或 <span class="text-primary font-medium">点击选择</span>';
+    for (const child of children.flat()) {
+      if (child == null || child === false) continue;
+      node.append(child.nodeType ? child : document.createTextNode(String(child)));
+    }
+    return node;
   }
 
   function formatSize(bytes) {
     if (bytes < 1024) return bytes + ' B';
-    if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
-    return (bytes / 1048576).toFixed(2) + ' MB';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(bytes < 10 * 1024 ? 1 : 0) + ' KB';
+    return (bytes / 1024 / 1024).toFixed(2) + ' MB';
   }
 
-  async function processAll() {
-    if (!selectedFiles.length) return;
-    const format = document.getElementById('imgFormat').value;
-    const quality = document.getElementById('imgQuality').value;
-    const list = document.getElementById('resultList');
-    list.innerHTML = '';
+  function baseName(name) {
+    const i = name.lastIndexOf('.');
+    return i > 0 ? name.slice(0, i) : name;
+  }
 
-    for (const file of selectedFiles) {
-      const row = document.createElement('div');
-      row.className = 'flex items-center gap-3 p-3 border border-base-300 rounded-box';
-      row.innerHTML = '<div class="flex items-center gap-3">' +
-        '<img src="' + URL.createObjectURL(file) + '" class="w-16 h-16 object-contain border rounded bg-white">' +
-        '<span class="text-sm">' + formatSize(file.size) + '</span>' +
-        '<span class="text-sm opacity-50">处理中…</span></div>';
-      list.appendChild(row);
+  let toastTimer = 0;
+  function showToast(message, type = 'info') {
+    toastEl.textContent = message;
+    toastEl.className = 'toast show' + (type === 'info' ? '' : ' ' + type);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 4200);
+  }
 
-      try {
-        const fd = new FormData();
-        fd.append('file', file);
-        fd.append('target_format', format);
-        fd.append('quality', quality);
-        const res = await fetch('/images/process', { method: 'POST', body: fd });
-        if (!res.ok) {
-          const d = await res.json().catch(() => ({}));
-          throw new Error(d.detail || '处理失败');
-        }
-        const blob = await res.blob();
-        const url = URL.createObjectURL(blob);
-        const pct = (blob.size / file.size * 100).toFixed(0);
-        row.innerHTML = '<div class="flex items-center gap-3 flex-wrap">' +
-          '<img src="' + URL.createObjectURL(file) + '" class="w-16 h-16 object-contain border rounded bg-white">' +
-          '<span class="text-sm">' + formatSize(file.size) + '</span>' +
-          '<span class="opacity-40">→</span>' +
-          '<img src="' + url + '" class="w-16 h-16 object-contain border rounded bg-white">' +
-          '<span class="text-sm">' + formatSize(blob.size) + '</span>' +
-          '<span class="badge badge-success badge-sm">- ' + (100 - pct) + '%</span>' +
-          '<a class="btn btn-sm btn-primary" href="' + url + '" download="' + file.name.replace(/\.[^.]+$/, '') + '.' + format.toLowerCase() + '">下载</a>' +
-        '</div>';
-      } catch (e) {
-        row.innerHTML = '<div class="text-error text-sm">' + file.name + '：' + e.message + '</div>';
+  function currentOptions() {
+    return {
+      format: formatSelect.value,
+      quality: qualityRange.value,
+      maxWidth: maxWidthInput.value.trim(),
+    };
+  }
+
+  // ---------- 文件增删 ----------
+  function addFiles(fileListLike) {
+    const files = Array.from(fileListLike || []);
+    if (!files.length) return;
+    const rejected = [];
+    let added = 0;
+
+    for (const file of files) {
+      const label = file.name || '未命名文件';
+      if (state.items.length >= MAX_FILES) {
+        rejected.push(`最多一次处理 ${MAX_FILES} 张，已忽略「${label}」等文件`);
+        break;
+      }
+      const typeOk = (file.type && file.type.startsWith('image/')) || ACCEPT_EXT.test(file.name || '');
+      if (!typeOk) { rejected.push(`「${label}」不是支持的图片格式`); continue; }
+      if (file.size === 0) { rejected.push(`「${label}」是空文件`); continue; }
+      if (file.size > MAX_FILE_BYTES) { rejected.push(`「${label}」超过 ${MAX_FILE_MB}MB 上限`); continue; }
+      const dup = state.items.some((it) =>
+        it.file.name === file.name && it.file.size === file.size && it.file.lastModified === file.lastModified);
+      if (dup) continue;
+
+      state.items.push({
+        id: state.nextId++,
+        file,
+        originalUrl: URL.createObjectURL(file),
+        status: 'pending',
+        resultBlob: null,
+        resultUrl: null,
+        resultName: '',
+        resultFormat: '',
+        width: 0,
+        height: 0,
+        error: '',
+      });
+      added++;
+    }
+
+    if (rejected.length) {
+      const more = rejected.length > 2 ? `（共 ${rejected.length} 项被忽略）` : '';
+      showToast(rejected.slice(0, 2).join('；') + more, 'warn');
+    }
+    if (added) {
+      invalidateResults();
+      render();
+    }
+  }
+
+  function revokeResultUrls() {
+    for (const it of state.items) {
+      if (it.resultUrl) {
+        URL.revokeObjectURL(it.resultUrl);
+        it.resultUrl = null;
       }
     }
   }
+
+  function invalidateResults() {
+    revokeResultUrls();
+    for (const it of state.items) {
+      Object.assign(it, { status: 'pending', resultBlob: null, resultName: '', resultFormat: '', width: 0, height: 0, error: '' });
+    }
+    state.lastRunKey = null;
+  }
+
+  function removeItem(id) {
+    if (state.running) return;
+    const index = state.items.findIndex((it) => it.id === id);
+    if (index < 0) return;
+    const [item] = state.items.splice(index, 1);
+    URL.revokeObjectURL(item.originalUrl);
+    if (item.resultUrl) URL.revokeObjectURL(item.resultUrl);
+    invalidateResults();
+    render();
+  }
+
+  function clearAll() {
+    if (state.running) return;
+    for (const it of state.items) {
+      URL.revokeObjectURL(it.originalUrl);
+      if (it.resultUrl) URL.revokeObjectURL(it.resultUrl);
+    }
+    state.items = [];
+    state.lastRunKey = null;
+    render();
+  }
+
+  // ---------- 渲染 ----------
+  function renderDropZone() {
+    const n = state.items.length;
+    dropZone.classList.toggle('compact', n > 0);
+    dropTitle.replaceChildren(
+      document.createTextNode(n > 0 ? `已选 ${n} 张，继续拖拽或 ` : '拖拽图片到这里，或 '),
+      h('span', { class: 'link-like' }, '点击选择')
+    );
+  }
+
+  function renderFileList() {
+    const n = state.items.length;
+    filePanel.hidden = n === 0;
+    if (!n) { fileList.replaceChildren(); return; }
+
+    const total = state.items.reduce((sum, it) => sum + it.file.size, 0);
+    fileSummary.textContent = `已选 ${n} 张 · 共 ${formatSize(total)}`;
+    clearBtn.disabled = state.running;
+
+    fileList.replaceChildren(...state.items.map((it) => h('div', { class: 'file-row' },
+      h('img', { class: 'thumb', src: it.originalUrl, alt: '', loading: 'lazy' }),
+      h('div', { class: 'file-meta' },
+        h('div', { class: 'file-name', title: it.file.name, text: it.file.name }),
+        h('div', { class: 'file-size', text: formatSize(it.file.size) })
+      ),
+      h('button', {
+        class: 'icon-btn',
+        type: 'button',
+        title: '移除',
+        'aria-label': `移除 ${it.file.name}`,
+        disabled: state.running,
+        onclick: () => removeItem(it.id),
+      }, '×')
+    )));
+  }
+
+  function resultMeta(item) {
+    if (item.status === 'error') return h('div', { class: 'result-error', text: item.error || '处理失败' });
+    if (item.status === 'processing') {
+      return h('div', { class: 'result-meta' }, h('span', { class: 'spinner', 'aria-hidden': 'true' }), '处理中…');
+    }
+    if (item.status === 'done') {
+      const before = item.file.size;
+      const after = item.resultBlob.size;
+      const saved = Math.round((1 - after / before) * 100);
+      let badge;
+      if (saved > 0) badge = h('span', { class: 'badge badge-success', text: `-${saved}%` });
+      else if (saved < 0) badge = h('span', { class: 'badge badge-warn', title: '压缩后反而变大了，可尝试降低质量或换一种格式', text: `+${-saved}%` });
+      else badge = h('span', { class: 'badge badge-neutral', text: '0%' });
+
+      const meta = h('div', { class: 'result-meta' },
+        `${formatSize(before)} → ${formatSize(after)}`,
+        badge,
+        h('span', { class: 'tag', text: item.resultFormat }),
+        item.width ? `${item.width}×${item.height}` : null
+      );
+      return meta;
+    }
+    return h('div', { class: 'result-meta', text: '等待处理' });
+  }
+
+  function renderResults() {
+    const anyStarted = state.items.some((it) => it.status !== 'pending');
+    if (!anyStarted) { resultList.replaceChildren(); return; }
+
+    resultList.replaceChildren(...state.items.map((it) => {
+      const isDone = it.status === 'done';
+      const isError = it.status === 'error';
+      let rightThumb;
+      if (isDone) rightThumb = h('img', { class: 'thumb-lg', src: it.resultUrl, alt: `压缩后：${it.resultName}`, loading: 'lazy' });
+      else if (it.status === 'processing') rightThumb = h('div', { class: 'thumb-lg thumb-placeholder' }, h('span', { class: 'spinner', 'aria-hidden': 'true' }));
+      else if (isError) rightThumb = h('div', { class: 'thumb-lg thumb-placeholder', text: '!' });
+      else rightThumb = h('div', { class: 'thumb-lg thumb-placeholder', text: '…' });
+
+      const actions = [];
+      if (isDone) {
+        actions.push(h('button', {
+          class: 'btn btn-sm', type: 'button', text: '对比',
+          onclick: () => openCompare(it),
+        }));
+        actions.push(h('a', {
+          class: 'btn btn-sm btn-primary', href: it.resultUrl, download: it.resultName, text: '下载',
+        }));
+      }
+
+      return h('div', { class: 'result-row' + (isError ? ' is-error' : '') },
+        h('div', { class: 'result-thumbs' },
+          h('img', { class: 'thumb-lg', src: it.originalUrl, alt: `原图：${it.file.name}`, loading: 'lazy' }),
+          h('span', { class: 'arrow', 'aria-hidden': 'true', text: '→' }),
+          rightThumb
+        ),
+        h('div', { class: 'result-info' },
+          h('div', { class: 'result-name', title: it.file.name, text: it.file.name }),
+          resultMeta(it)
+        ),
+        actions.length ? h('div', { class: 'result-actions' }, actions) : null
+      );
+    }));
+  }
+
+  function renderSummary() {
+    const done = state.items.filter((it) => it.status === 'done');
+    if (!done.length) { summaryBar.hidden = true; return; }
+
+    const before = done.reduce((sum, it) => sum + it.file.size, 0);
+    const after = done.reduce((sum, it) => sum + it.resultBlob.size, 0);
+    const savedPct = before ? Math.round((1 - after / before) * 100) : 0;
+    summaryText.textContent = savedPct >= 0
+      ? `已完成 ${done.length} 张 · ${formatSize(before)} → ${formatSize(after)} · 节省 ${savedPct}%`
+      : `已完成 ${done.length} 张 · ${formatSize(before)} → ${formatSize(after)} · 增大了 ${-savedPct}%`;
+    summaryBar.classList.toggle('is-warn', savedPct < 0);
+    zipBtn.hidden = done.length < 2;
+    summaryBar.hidden = false;
+  }
+
+  function syncQualityUi() {
+    const isPng = formatSelect.value === 'PNG';
+    const running = state.running;
+    qualityRange.disabled = running || isPng;
+    qualityField.classList.toggle('is-disabled', isPng);
+    if (isPng) qualityHint.textContent = 'PNG 为无损压缩，质量参数不生效';
+    else if (formatSelect.value === 'AUTO') qualityHint.textContent = '仅对 JPG / WebP / AVIF 生效；PNG 无损';
+    else qualityHint.textContent = '数值越低体积越小，画质损失越多';
+  }
+
+  function renderControls() {
+    processBtn.disabled = state.running || state.items.length === 0;
+    processBtn.textContent = state.running ? '处理中…' : '开始压缩';
+    cancelBtn.hidden = !state.running;
+    formatSelect.disabled = state.running;
+    maxWidthInput.disabled = state.running;
+    syncQualityUi();
+
+    const key = JSON.stringify(currentOptions());
+    const hasDone = state.items.some((it) => it.status === 'done');
+    staleHint.hidden = !(hasDone && state.lastRunKey && state.lastRunKey !== key);
+  }
+
+  function render() {
+    renderDropZone();
+    renderFileList();
+    renderResults();
+    renderSummary();
+    renderControls();
+    progressWrap.hidden = !state.running;
+    if (!state.running) progressBar.style.width = '0%';
+  }
+
+  function updateProgress(done, total) {
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    progressBar.style.width = pct + '%';
+    progressText.textContent = `正在处理 ${done} / ${total}…`;
+  }
+
+  // ---------- 批量处理 ----------
+  async function processAll() {
+    if (state.running || !state.items.length) return;
+
+    const options = currentOptions();
+    const maxWidthRaw = options.maxWidth;
+    let maxWidth = null;
+    if (maxWidthRaw) {
+      maxWidth = Number(maxWidthRaw);
+      if (!Number.isInteger(maxWidth) || maxWidth < MAX_WIDTH_MIN || maxWidth > MAX_WIDTH_MAX) {
+        showToast(`最大宽度需为 ${MAX_WIDTH_MIN}–${MAX_WIDTH_MAX} 的整数，留空表示不缩放`, 'warn');
+        maxWidthInput.focus();
+        return;
+      }
+    }
+
+    // 重置上一轮结果
+    revokeResultUrls();
+    for (const it of state.items) {
+      Object.assign(it, { status: 'pending', resultBlob: null, resultUrl: null, resultName: '', resultFormat: '', width: 0, height: 0, error: '' });
+    }
+    state.running = true;
+    state.controller = new AbortController();
+    state.lastRunKey = JSON.stringify(options);
+    const signal = state.controller.signal;
+
+    const total = state.items.length;
+    let done = 0;
+    const queue = state.items.slice();
+    render();
+    updateProgress(0, total);
+
+    const worker = async () => {
+      while (!signal.aborted) {
+        const item = queue.shift();
+        if (!item) return;
+        item.status = 'processing';
+        renderResults();
+
+        let finished = false;
+        try {
+          const fd = new FormData();
+          fd.append('file', item.file, item.file.name);
+          fd.append('target_format', options.format);
+          fd.append('quality', options.quality);
+          if (maxWidth != null) fd.append('max_width', String(maxWidth));
+
+          const res = await fetch('/images/process', { method: 'POST', body: fd, signal });
+          if (!res.ok) {
+            let message = `处理失败（HTTP ${res.status}）`;
+            try {
+              const data = await res.json();
+              if (data && typeof data.detail === 'string') message = data.detail;
+            } catch (_) { /* 响应不是 JSON，保留默认文案 */ }
+            throw new Error(message);
+          }
+
+          const blob = await res.blob();
+          const headerFormat = (res.headers.get('X-Output-Format') || '').toUpperCase();
+          const fallbackExt = options.format === 'AUTO'
+            ? ((item.file.name.split('.').pop() || 'webp').toLowerCase())
+            : options.format.toLowerCase();
+          const outFormat = headerFormat || fallbackExt.toUpperCase();
+
+          item.resultBlob = blob;
+          item.resultUrl = URL.createObjectURL(blob);
+          item.resultFormat = outFormat;
+          item.resultName = `${baseName(item.file.name)}.${outFormat.toLowerCase()}`;
+          item.width = Number(res.headers.get('X-Output-Width')) || 0;
+          item.height = Number(res.headers.get('X-Output-Height')) || 0;
+          item.status = 'done';
+          finished = true;
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            item.status = 'pending';
+            return;
+          }
+          item.status = 'error';
+          item.error = (err && err.name === 'TypeError')
+            ? '网络异常，请检查网络后重试'
+            : ((err && err.message) || '处理失败，请稍后重试');
+        } finally {
+          if (finished) {
+            done++;
+            updateProgress(done, total);
+          }
+          renderResults();
+        }
+      }
+    };
+
+    await Promise.all(Array.from({ length: Math.min(CONCURRENCY, total) }, () => worker()));
+
+    const aborted = signal.aborted;
+    state.running = false;
+    state.controller = null;
+    render();
+    if (!aborted && done === total) {
+      const failed = state.items.filter((it) => it.status === 'error').length;
+      if (failed) showToast(`有 ${failed} 张处理失败，可查看原因后重试`, 'warn');
+    } else if (aborted && done > 0) {
+      showToast(`已取消，保留了已完成的 ${done} 张结果`, 'info');
+    }
+  }
+
+  function cancelProcessing() {
+    if (state.controller) state.controller.abort();
+  }
+
+  // ---------- 对比弹窗 ----------
+  const compare = { item: null, pos: 50 };
+
+  function setComparePos(pos) {
+    const p = Math.min(100, Math.max(0, pos));
+    compare.pos = p;
+    compareSlider.value = String(p);
+    compareResult.style.clipPath = `inset(0 0 0 ${p}%)`;
+    compareHandle.style.left = p + '%';
+  }
+
+  function layoutCompare(width, height) {
+    if (!width || !height) return;
+    const maxW = Math.max(240, Math.min(compareViewport.clientWidth - 20, 820));
+    const maxH = Math.min(window.innerHeight * 0.6, 540);
+    let scale = Math.min(maxW / width, maxH / height);
+    if (scale > 1) scale = Math.min(scale, Math.max(1, 320 / width), 2);
+    compareStage.style.width = Math.max(1, Math.round(width * scale)) + 'px';
+    compareStage.style.height = Math.max(1, Math.round(height * scale)) + 'px';
+  }
+
+  function openCompare(item) {
+    if (!item || item.status !== 'done') return;
+    compare.item = item;
+    compareTitle.textContent = item.file.name;
+    compareInfo.textContent = `${formatSize(item.file.size)} → ${formatSize(item.resultBlob.size)} · ${item.resultFormat} · ${item.width || '?'}×${item.height || '?'}`;
+    compareOriginal.src = item.originalUrl;
+    compareResult.src = item.resultUrl;
+    compareModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    setComparePos(50);
+    layoutCompare(item.width, item.height);
+    compareClose.focus();
+  }
+
+  function closeCompare() {
+    compareModal.hidden = true;
+    compare.item = null;
+    document.body.style.overflow = '';
+    compareOriginal.removeAttribute('src');
+    compareResult.removeAttribute('src');
+  }
+
+  let dragging = false;
+  function posFromPointer(event) {
+    const rect = compareStage.getBoundingClientRect();
+    if (!rect.width) return;
+    setComparePos(((event.clientX - rect.left) / rect.width) * 100);
+  }
+
+  // ---------- 打包下载（store 方式，无第三方依赖） ----------
+  const CRC_TABLE = (() => {
+    const table = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      table[n] = c >>> 0;
+    }
+    return table;
+  })();
+
+  function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function buildZip(entries) {
+    const encoder = new TextEncoder();
+    const now = new Date();
+    const dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF;
+    const dosDate = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+
+    const parts = [];
+    const central = [];
+    let offset = 0;
+
+    for (const entry of entries) {
+      const nameBytes = encoder.encode(entry.name);
+      const data = entry.data;
+      const crc = crc32(data);
+
+      const local = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(local.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);       // version needed
+      lv.setUint16(6, 0x0800, true);   // UTF-8 文件名
+      lv.setUint16(8, 0, true);        // 存储方式：store
+      lv.setUint16(10, dosTime, true);
+      lv.setUint16(12, dosDate, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, data.length, true);
+      lv.setUint32(22, data.length, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      local.set(nameBytes, 30);
+      parts.push(local, data);
+
+      const cen = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(cen.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);       // version made by
+      cv.setUint16(6, 20, true);       // version needed
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, dosTime, true);
+      cv.setUint16(14, dosDate, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      cen.set(nameBytes, 46);
+      central.push(cen);
+
+      offset += local.length + data.length;
+    }
+
+    const centralSize = central.reduce((sum, c) => sum + c.length, 0);
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    return new Blob([...parts, ...central, eocd], { type: 'application/zip' });
+  }
+
+  async function downloadAllZip() {
+    const done = state.items.filter((it) => it.status === 'done');
+    if (!done.length) return;
+    zipBtn.disabled = true;
+    try {
+      const entries = [];
+      const used = new Set();
+      for (const it of done) {
+        const data = new Uint8Array(await it.resultBlob.arrayBuffer());
+        let name = it.resultName;
+        let seq = 1;
+        while (used.has(name)) name = it.resultName.replace(/(\.[^.]+)?$/, ` (${seq++})$1`);
+        used.add(name);
+        entries.push({ name, data });
+      }
+      const zipBlob = buildZip(entries);
+      const url = URL.createObjectURL(zipBlob);
+      const link = h('a', { href: url, download: 'compressed-images.zip' });
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    } catch (err) {
+      showToast('打包失败：' + ((err && err.message) || '未知错误'), 'error');
+    } finally {
+      zipBtn.disabled = false;
+    }
+  }
+
+  // ---------- 事件绑定 ----------
+  fileInput.addEventListener('click', (e) => e.stopPropagation()); // 防止触发 dropZone 的点击 → 递归打开选择框
+  dropZone.addEventListener('click', (e) => { if (e.target !== fileInput) fileInput.click(); });
+  dropZone.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      fileInput.click();
+    }
+  });
+  dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+  dropZone.addEventListener('dragleave', (e) => {
+    if (!dropZone.contains(e.relatedTarget)) dropZone.classList.remove('dragover');
+  });
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    addFiles(e.dataTransfer.files);
+  });
+  // 防止拖到页面其他位置时浏览器直接打开图片
+  window.addEventListener('dragover', (e) => e.preventDefault());
+  window.addEventListener('drop', (e) => e.preventDefault());
+
+  fileInput.addEventListener('change', () => {
+    addFiles(fileInput.files);
+    fileInput.value = ''; // 允许再次选择同一个文件
+  });
+
+  window.addEventListener('paste', (e) => {
+    const clipboard = e.clipboardData;
+    if (!clipboard) return;
+    let files = clipboard.files;
+    if ((!files || !files.length) && clipboard.items) {
+      // 部分浏览器把截图放在 items 里而不是 files 里
+      files = Array.from(clipboard.items)
+        .filter((item) => item.kind === 'file')
+        .map((item) => item.getAsFile())
+        .filter(Boolean);
+    }
+    if (files && files.length) {
+      e.preventDefault();
+      addFiles(files);
+    }
+  });
+
+  clearBtn.addEventListener('click', clearAll);
+  processBtn.addEventListener('click', processAll);
+  cancelBtn.addEventListener('click', cancelProcessing);
+
+  qualityRange.addEventListener('input', () => {
+    qualityValue.textContent = qualityRange.value;
+    renderControls();
+  });
+  formatSelect.addEventListener('change', renderControls);
+  maxWidthInput.addEventListener('input', renderControls);
+
+  zipBtn.addEventListener('click', downloadAllZip);
+
+  compareSlider.addEventListener('input', () => setComparePos(Number(compareSlider.value)));
+  compareOriginal.addEventListener('load', () => {
+    if (compare.item && (!compare.item.width || !compare.item.height)) {
+      layoutCompare(compareOriginal.naturalWidth, compareOriginal.naturalHeight);
+    }
+  });
+  compareClose.addEventListener('click', closeCompare);
+  compareModal.addEventListener('click', (e) => {
+    if (e.target instanceof Element && e.target.hasAttribute('data-close')) closeCompare();
+  });
+  compareStage.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    compareStage.setPointerCapture(e.pointerId);
+    posFromPointer(e);
+  });
+  compareStage.addEventListener('pointermove', (e) => { if (dragging) posFromPointer(e); });
+  compareStage.addEventListener('pointerup', () => { dragging = false; });
+  compareStage.addEventListener('pointercancel', () => { dragging = false; });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !compareModal.hidden) closeCompare();
+  });
+  window.addEventListener('resize', () => {
+    if (compare.item) layoutCompare(compare.item.width, compare.item.height);
+  });
+
+  // 初始化
+  qualityValue.textContent = qualityRange.value;
+  render();
+})();
 </script>
 </body>
 </html>
