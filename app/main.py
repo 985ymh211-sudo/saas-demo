@@ -32,6 +32,19 @@ _CONTENT_SECURITY_POLICY = (
     "frame-ancestors 'none'"
 )
 
+# /docs、/redoc 由 FastAPI 自带页面提供，其 Swagger UI / ReDoc 静态资源来自 jsDelivr，
+# 单独给文档页一条更宽松的 CSP，避免被首页的严格策略拦截成空白页
+_DOCS_CSP = (
+    "default-src 'self'; "
+    "img-src 'self' data: https://fastapi.tiangolo.com https://cdn.jsdelivr.net; "
+    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+    "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+    "font-src 'self' data: https://cdn.jsdelivr.net; "
+    "connect-src 'self'; "
+    "frame-ancestors 'none'"
+)
+_DOCS_PATHS = {"/docs", "/redoc", "/docs/oauth2-redirect"}
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -62,7 +75,8 @@ async def security_headers(request: Request, call_next):
     response.headers.setdefault("X-Frame-Options", "DENY")
     content_type = response.headers.get("content-type", "")
     if content_type.startswith("text/html"):
-        response.headers.setdefault("Content-Security-Policy", _CONTENT_SECURITY_POLICY)
+        policy = _DOCS_CSP if request.url.path in _DOCS_PATHS else _CONTENT_SECURITY_POLICY
+        response.headers.setdefault("Content-Security-Policy", policy)
     return response
 
 

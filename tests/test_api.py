@@ -31,6 +31,16 @@ def test_index_page_has_no_external_dependencies(client):
         assert external not in body.lower(), f"首页不应再依赖外部资源：{external}"
 
 
+def test_docs_page_csp_allows_swagger_assets(client):
+    """文档页的 Swagger UI 资源来自 jsDelivr，不能被首页的严格 CSP 拦成空白页。"""
+    res = client.get("/docs")
+    assert res.status_code == 200
+    csp = res.headers["content-security-policy"]
+    assert "https://cdn.jsdelivr.net" in csp
+    assert "frame-ancestors 'none'" in csp
+    assert res.headers["x-frame-options"] == "DENY"
+
+
 def test_health(client):
     assert client.get("/health").json() == {"status": "ok"}
 

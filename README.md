@@ -140,6 +140,8 @@ saas-demo/
 │   ├── conftest.py
 │   ├── test_image_processor.py
 │   └── test_api.py
+├── scripts/
+│   └── e2e_browser.py      # 可选：真实 Chrome 端到端测试
 ├── server.py               # 部署入口（PORT / WEB_CONCURRENCY / proxy_headers）
 ├── start.bat               # 本地一键启动
 ├── tunnel.bat              # cloudflared 内网穿透（临时公网演示）
@@ -155,11 +157,20 @@ saas-demo/
 
 ```bash
 .venv\Scripts\python -m pip install -r requirements-dev.txt   # Windows
-.venv\Scripts\python -m pytest                                 # 53 个用例
+.venv\Scripts\python -m pytest                                 # 54 个用例
 ```
 
 覆盖点：透明通道保留 / JPEG 白底合成、EXIF 方向烘焙与剥离、ICC 保留、`AUTO` 格式解析、AVIF 输出、等比缩放、
-CMYK / 调色板模式、动图与非图片拒绝、像素与大小上限、参数校验、限流 429、中文文件名与注入清洗、遗留路由已下线、首页无外部依赖。
+CMYK / 调色板模式、动图与非图片拒绝、像素与大小上限、参数校验、限流 429、中文文件名与注入清洗、遗留路由已下线、首页无外部依赖、文档页 CSP。
+
+**浏览器端到端测试（可选）**：用真实 Chrome 跑完整流程（选图 → 压缩 → 对比滑杆 → 改宽度重跑 → ZIP 下载校验）。
+
+```bash
+.venv\Scripts\python -m pip install playwright
+.venv\Scripts\python scripts/e2e_browser.py
+```
+
+脚本会自动在空闲端口启动临时服务（独立临时数据库、关闭限流），结束后自动清理；本机没有 Chrome 时会回退到 Playwright 自带的 Chromium。
 
 ---
 
