@@ -8,9 +8,10 @@
     1. 在空闲端口启动一个临时服务（独立临时数据库、关闭限流、免费额度设为 4 张）
     2. 生成一个终身 Pro 激活码
     3. 用本机 Chrome 完成：
-       选图（免费批量限制 3 张）→ 压缩 → 对比滑杆 → 改宽度重跑
-       → 额度用尽触发 402 升级弹窗 → 错误激活码被拒绝 → 正确激活码解锁 Pro
-       → 自动继续处理 → Pro 状态与批量上限解锁 → ZIP 下载校验
+       深色 / 浅色主题切换 → 中英双语切换 → 选图（免费批量限制 3 张）→ 压缩
+       → 对比滑杆 → ZIP / 单张下载 → 改宽度重跑 → 额度用尽触发 402 升级弹窗
+       → 错误激活码被拒绝 → 正确激活码解锁 Pro → 自动继续处理
+       → Pro 状态与批量上限解锁 → 智能压缩 → Pro 水印 / 白底 → 累计节省统计
     4. 检查页面无 JS 报错，最后关闭服务并清理临时文件
 """
 from __future__ import annotations
@@ -172,6 +173,36 @@ def run() -> None:
             assert page.title().startswith("图片压缩工具")
             assert page.locator("#processBtn").is_disabled()
 
+            # 深色 / 浅色主题切换，并写入 localStorage 影响后续访问
+            assert page.evaluate("document.documentElement.getAttribute('data-theme')") in ("light", "dark")
+            before_theme = page.evaluate("document.documentElement.getAttribute('data-theme')")
+            page.click("#themeToggle")
+            after_theme = page.evaluate("document.documentElement.getAttribute('data-theme')")
+            assert after_theme != before_theme, (before_theme, after_theme)
+            assert page.evaluate("localStorage.getItem('imgtool.theme')") == after_theme
+
+            # 中英双语切换：界面、动态生成的额度文案、Pro 工具文案一起切换
+            assert "今日免费剩余" in page.locator("#quotaBadge").inner_text()
+            page.click("#langToggle")
+            assert page.evaluate("document.documentElement.lang") == "en"
+            assert "Shrink images" in page.locator("h1").inner_text()
+            assert "Free left today" in page.locator("#quotaBadge").inner_text()
+            assert "Watermark text" in page.locator("#proTools").inner_text()
+            page.click("#langToggle")
+            assert page.evaluate("document.documentElement.lang") == "zh-CN"
+            assert "今日免费剩余" in page.locator("#quotaBadge").inner_text()
+            assert "水印文字" in page.locator("#proTools").inner_text()
+
+            # 未解锁 Pro 时，Pro 电商工具处于锁定态；点击锁定控件会弹出升级弹窗
+            assert page.locator("#proLockRow").is_visible()
+            assert page.locator("#whiteBgToggle").is_disabled()
+            page.click("#proToolsUpgrade")
+            page.wait_for_selector("#proModal:not([hidden])")
+            assert page.locator("#proUpgrade").is_visible()
+            assert "电商主图工具" in page.locator("#proLead").inner_text()
+            page.keyboard.press("Escape")
+            page.wait_for_selector("#proModal", state="hidden")
+
             # 顶部额度显示：今日免费剩余 4 张
             page.wait_for_selector("#quotaText:has-text('4')", timeout=10000)
             quota_text = page.locator("#quotaBadge").inner_text()
@@ -288,7 +319,12 @@ def run() -> None:
             page.locator(".file-row").nth(3).wait_for(timeout=10000)
             assert page.locator(".file-row").count() == 4
 
-            # 智能压缩（Pro 权益）：开启后自动质量，结果行显示「自动质量」
+            # Pro 解锁后：电商主图工具可用，锁定提示消失
+            assert page.locator("#proLockRow").is_hidden()
+            assert not page.locator("#whiteBgToggle").is_disabled()
+            assert not page.locator("#wmTextInput").is_disabled()
+
+            # 智能压缩：开启后自动质量，结果行显示「自动质量」
             page.check("#smartToggle")
             page.fill("#targetKbInput", "30")
             page.click("#processBtn")
@@ -296,6 +332,40 @@ def run() -> None:
             page.wait_for_selector("#processBtn:not([disabled])", timeout=30000)
             assert page.locator(".result-row .badge:has-text('自动质量')").count() == 4
             assert (page.locator("#quotaBadge").inner_text()).count("Pro") >= 1
+
+            # Pro 电商工具：白底 + 文字水印，结果行标记 + 响应确实改变图片
+            page.uncheck("#smartToggle")
+            page.check("#whiteBgToggle")
+            page.fill("#wmTextInput", "DEMO SHOP")
+            page.select_option("#wmPosition", "bottom-right")
+            page.select_option("#wmColor", "white")
+            page.click("#processBtn")
+            page.wait_for_selector(".result-row .badge:has-text('已添加水印')", timeout=30000)
+            page.wait_for_selector("#processBtn:not([disabled])", timeout=30000)
+            assert page.locator(".result-row .badge:has-text('已添加水印')").count() == 4
+            assert page.locator(".result-row .badge:has-text('已垫白底')").count() == 4
+            assert page.locator(".result-row .result-meta", has_text="PNG").count() >= 1
+
+            # 累计统计条：服务端按 IP 累计，处理越多张数字越大（并发下精确张数会浮动）
+            import re
+            page.wait_for_selector("#statsBar:not([hidden])", timeout=10000)
+            deadline = time.time() + 10
+            stats_text = ""
+            while time.time() < deadline:
+                stats_text = page.locator("#statsText").inner_text()
+                m = re.search(r"累计已压缩\s*(\d+)", stats_text)
+                if m and int(m.group(1)) >= 10:
+                    break
+                page.wait_for_timeout(200)
+            assert "累计已压缩" in stats_text and "累计节省" in stats_text, stats_text
+            assert int(re.search(r"累计已压缩\s*(\d+)", stats_text).group(1)) >= 10, stats_text
+
+            # 切换到英文后，动态生成的统计文案与结果标签也切换
+            page.click("#langToggle")
+            assert "images compressed" in page.locator("#statsText").inner_text()
+            assert "Watermark applied" in page.locator(".result-row .result-meta").first.inner_text()
+            page.click("#langToggle")
+            assert "累计已压缩" in page.locator("#statsText").inner_text()
 
             browser.close()
 

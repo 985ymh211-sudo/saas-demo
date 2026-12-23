@@ -20,6 +20,7 @@ from .database import (
     activated_ips,
     activation_codes,
     api_keys,
+    compression_stats,
     dialect_insert,
     engine,
     usage,
@@ -407,6 +408,59 @@ def quota_headers(limit: int, used: int, resets_in: int) -> dict[str, str]:
     }
 
 
+# ---------- 累计压缩统计（只存字节数与张数，不存图片）----------
+def record_compression(ip: str, original_bytes: int, output_bytes: int) -> None:
+    """为 ip 累加一次成功处理的统计（原子 UPSERT，并发安全）。"""
+    if original_bytes < 0 or output_bytes < 0:
+        return
+    now = utcnow()
+    stmt = (
+        dialect_insert(compression_stats)
+        .values(
+            ip=ip,
+            files=1,
+            original_bytes=original_bytes,
+            output_bytes=output_bytes,
+            updated_at=now,
+        )
+        .on_conflict_do_update(
+            index_elements=[compression_stats.c.ip],
+            set_={
+                "files": compression_stats.c.files + 1,
+                "original_bytes": compression_stats.c.original_bytes + original_bytes,
+                "output_bytes": compression_stats.c.output_bytes + output_bytes,
+                "updated_at": now,
+            },
+        )
+    )
+    with engine.begin() as conn:
+        conn.execute(stmt)
+
+
+def get_compression_stats(ip: str) -> dict[str, Any]:
+    """返回 ip 的累计统计；没有记录时全为 0。"""
+    with engine.connect() as conn:
+        row = (
+            conn.execute(
+                select(compression_stats).where(compression_stats.c.ip == ip)
+            )
+            .mappings()
+            .first()
+        )
+    files = int(row["files"]) if row else 0
+    original = int(row["original_bytes"]) if row else 0
+    output = int(row["output_bytes"]) if row else 0
+    saved = original - output
+    return {
+        "files": files,
+        "original_bytes": original,
+        "output_bytes": output,
+        "saved_bytes": saved,
+        "saved_percent": round((saved / original) * 100, 1) if original > 0 else 0,
+        "updated_at": _iso(row["updated_at"]) if row else None,
+    }
+
+
 # ---------- 方案信息（/usage 响应）----------
 def build_upgrade_info() -> dict[str, Any]:
     """升级弹窗需要的全部展示信息，集中由后端配置生成，前端不写死价格/链接。"""
@@ -420,6 +474,7 @@ def build_upgrade_info() -> dict[str, Any]:
         [
             f"大图处理：单张像素上限提升至 {format_pixels(settings.PRO_MAX_PIXELS)}",
             f"批量处理：一次最多处理 {settings.PRO_BATCH_LIMIT} 张（免费版 {settings.FREE_BATCH_LIMIT} 张）",
+            "电商主图工具：批量垫白底、添加文字水印（位置 / 透明度 / 颜色可选）",
             "开发者 API：可生成 API Key 调用 /api/v1/compress，接入自己的程序或工作流",
             "原有能力全部保留：透明通道、EXIF 方向修正、ICC 色彩、隐私剥离",
         ]
@@ -479,6 +534,10 @@ def build_usage_payload(ip: str, *, now: datetime | None = None) -> dict[str, An
             "batch_files": settings.PRO_BATCH_LIMIT if is_pro else settings.FREE_BATCH_LIMIT,
             "max_target_kb": settings.MAX_TARGET_KB,
             "api_rate_limit_per_minute": settings.API_RATE_LIMIT_PER_MINUTE,
+            "watermark_text_max": settings.WATERMARK_TEXT_MAX,
+            "watermark_opacity_min": settings.WATERMARK_OPACITY_MIN,
+            "watermark_size_min": settings.WATERMARK_SIZE_MIN,
+            "watermark_size_max": settings.WATERMARK_SIZE_MAX,
         },
         "api": {
             "enabled": settings.API_ENABLED,
@@ -486,5 +545,10 @@ def build_usage_payload(ip: str, *, now: datetime | None = None) -> dict[str, An
             "key_prefix": api_key_prefix,
             "has_key": api_key_prefix is not None,
         },
+        "features": {
+            "watermark_pro": True,  # 水印 / 白底为 Pro 增值能力
+            "stats": settings.STATS_ENABLED,
+        },
+        "stats": get_compression_stats(ip) if settings.STATS_ENABLED else None,
         "upgrade": build_upgrade_info(),
     }

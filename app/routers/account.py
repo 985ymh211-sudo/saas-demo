@@ -1,13 +1,20 @@
-"""额度查询与激活码兑换接口。
+"""额度查询、激活码兑换与压缩统计接口。
 
-- ``GET /usage``：返回当前 IP 的免费额度、Pro 状态、方案限制与升级信息。
+- ``GET /usage``：返回当前 IP 的免费额度、Pro 状态、方案限制、累计压缩统计与升级信息。
+- ``GET /stats``：仅返回当前 IP 的累计压缩统计（「累计省了多少 MB」）。
 - ``POST /activate``：校验并兑换激活码，成功后把 Pro 绑定到当前 IP。
   激活码由站长通过本地脚本 ``scripts/generate_codes.py`` 生成，不提供公开的生成接口。
 """
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from ..activation import ActivationError, build_usage_payload, redeem_code
+from ..activation import (
+    ActivationError,
+    build_usage_payload,
+    get_compression_stats,
+    redeem_code,
+)
+from ..config import settings
 from ..ratelimit import activation_rate_limit, client_ip
 
 router = APIRouter(tags=["Pro 与额度"])
@@ -32,6 +39,21 @@ class ActivateRequest(BaseModel):
 )
 def get_usage(request: Request):
     return build_usage_payload(client_ip(request))
+
+
+@router.get(
+    "/stats",
+    summary="查询当前 IP 的累计压缩统计",
+    description=(
+        "返回当前 IP 累计处理的图片张数、原始体积、输出体积与累计节省（字节 / 百分比）。"
+        "只统计字节数与张数，不保存任何图片内容；可通过 STATS_ENABLED=0 关闭。"
+    ),
+)
+def get_stats(request: Request):
+    ip = client_ip(request)
+    if not settings.STATS_ENABLED:
+        return {"enabled": False, "stats": None}
+    return {"enabled": True, "stats": get_compression_stats(ip)}
 
 
 @router.post(

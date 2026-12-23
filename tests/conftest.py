@@ -24,6 +24,7 @@ from app.database import (  # noqa: E402
     activated_ips,
     activation_codes,
     api_keys,
+    compression_stats,
     engine,
     init_db,
     rate_limits,
@@ -43,7 +44,7 @@ def _clean_tables():
     """每个用例开始前清空限流、额度、激活码、激活状态与 API Key 表，保证用例之间互不影响。"""
     init_db()  # 首个用例可能在 lifespan 启动前执行，先确保表已创建（幂等）
     with engine.begin() as conn:
-        for table in (rate_limits, usage, activated_ips, activation_codes, api_keys):
+        for table in (rate_limits, usage, activated_ips, activation_codes, api_keys, compression_stats):
             conn.execute(table.delete())
     yield
 

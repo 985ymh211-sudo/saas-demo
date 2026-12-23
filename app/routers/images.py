@@ -17,6 +17,7 @@ from ..activation import (
     get_activation,
     quota_day,
     quota_headers,
+    record_compression,
     refund_quota,
     reserve_quota,
 )
@@ -24,12 +25,15 @@ from ..config import settings
 from ..image_processor import (
     MIME,
     SUPPORTED_FORMATS,
+    WATERMARK_COLORS,
+    WATERMARK_POSITIONS,
     ImageProcessError,
     ImageTooLargeError,
     InvalidImageError,
     ProcessResult,
     UnsupportedImageError,
     UnsupportedTargetFormatError,
+    WatermarkOptions,
     format_pixel_limit,
     process_image,
 )
@@ -73,6 +77,8 @@ def _run_processing(
     max_pixels: int,
     quality_mode: str = "fixed",
     target_kb: int | None = None,
+    watermark: WatermarkOptions | None = None,
+    white_background: bool = False,
 ) -> ProcessResult:
     """在线程池中执行 CPU 密集的图片处理，并用信号量限制并发数。"""
     if not _job_slots.acquire(timeout=_JOB_TIMEOUT_SECONDS):
@@ -89,9 +95,19 @@ def _run_processing(
             max_pixels=max_pixels,
             quality_mode=quality_mode,
             target_kb=target_kb,
+            watermark=watermark,
+            white_background=white_background,
         )
     finally:
         _job_slots.release()
+
+
+def _record_compression(ip: str, original_bytes: int, output_bytes: int) -> None:
+    """统计累加失败只记日志，不影响图片处理结果。"""
+    try:
+        record_compression(ip, original_bytes, output_bytes)
+    except Exception:  # pragma: no cover - 仅在数据库异常时触发
+        logger.exception("记录压缩统计失败：ip=%s", ip)
 
 
 def _refund_quota(ip: str, day: str) -> None:
@@ -124,6 +140,8 @@ def _content_disposition(filename: str) -> str:
         "可输出 JPEG / PNG / WEBP / AVIF，或传 AUTO 保持原格式。\n\n"
         "智能压缩：传 `quality_mode=auto` 自动选择画质，或传 `target_kb` 指定目标体积（KB），"
         "服务端用二分查找在画质与体积之间取最优；PNG 无法压到目标时会自动改用 WebP。\n\n"
+        "Pro 增值（水印 / 白底图）：`white_background=true` 垫白底，`watermark_text` + "
+        "`watermark_position` / `watermark_opacity` / `watermark_size` / `watermark_color` 添加文字水印。\n\n"
         "免费用户按 IP 每天有限额度（默认 10 张，成功处理才计数）；Pro 用户不限张数。"
         "响应头 `X-Plan` 与 `X-Quota-*` 会返回当前方案与额度。"
     ),
@@ -132,6 +150,7 @@ def _content_disposition(filename: str) -> str:
         200: {"content": {"image/*": {}}, "description": "处理后的图片二进制"},
         400: {"description": "参数错误或图片已损坏"},
         402: {"description": "今日免费额度已用完，需要升级 Pro"},
+        403: {"description": "水印 / 白底图为 Pro 专属功能"},
         413: {"description": "文件过大（超过大小或像素上限）"},
         415: {"description": "不是支持的图片格式（含动图）"},
         422: {"description": "表单参数不合法（如目标大小超限）"},
@@ -156,6 +175,14 @@ async def process(
         le=settings.MAX_TARGET_KB,
         description="可选目标体积（KB）；传入后自动启用智能压缩",
     ),
+    white_background: bool = Form(False, description="Pro：垫白底（透明图合成白底，电商主图）"),
+    watermark_text: str = Form("", description="Pro：文字水印内容（留空不添加）"),
+    watermark_position: str = Form(
+        "bottom-right", description="Pro：水印位置 top-left / top-right / bottom-left / bottom-right / center"
+    ),
+    watermark_opacity: int = Form(50, ge=1, le=100, description="Pro：水印不透明度 1-100"),
+    watermark_size: int = Form(6, ge=1, le=100, description="Pro：水印字号占图片短边百分比"),
+    watermark_color: str = Form("white", description="Pro：水印颜色 white / black"),
 ):
     """处理单张图片：校验参数 → 检查额度 → 限量读取 → 线程池处理 → 返回结果。"""
     fmt = target_format.strip().upper()
@@ -176,6 +203,57 @@ async def process(
 
     ip = client_ip(request)
     is_pro = get_activation(ip).active
+
+    # ---------- 水印 / 白底（Pro 增值能力）----------
+    wm_text = (watermark_text or "").strip()
+    wants_watermark = bool(wm_text)
+    wants_pro_feature = white_background or wants_watermark
+    if wants_pro_feature and not is_pro:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="水印与白底图为 Pro 专属功能，升级 Pro 后即可使用",
+        )
+
+    watermark: WatermarkOptions | None = None
+    if wants_watermark:
+        if len(wm_text) > settings.WATERMARK_TEXT_MAX:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"水印文字不能超过 {settings.WATERMARK_TEXT_MAX} 个字符",
+            )
+        pos = (watermark_position or "bottom-right").strip().lower()
+        if pos not in WATERMARK_POSITIONS:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="水印位置只能是 top-left / top-right / bottom-left / bottom-right / center",
+            )
+        color = (watermark_color or "white").strip().lower()
+        if color not in WATERMARK_COLORS:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="水印颜色只能是 white（白字黑描边）或 black（黑字白描边）",
+            )
+        opacity_min = max(1, min(100, settings.WATERMARK_OPACITY_MIN))
+        if not opacity_min <= watermark_opacity <= 100:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"水印透明度必须在 {opacity_min}-100 之间",
+            )
+        size_min = max(1, min(50, settings.WATERMARK_SIZE_MIN))
+        size_max = max(size_min, min(80, settings.WATERMARK_SIZE_MAX))
+        if not size_min <= watermark_size <= size_max:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"水印字号必须在 {size_min}-{size_max} 之间（占图片短边百分比）",
+            )
+        watermark = WatermarkOptions(
+            text=wm_text,
+            position=pos,
+            opacity=watermark_opacity,
+            size=watermark_size,
+            color=color,
+        )
+
     day, resets_in = quota_day()
     limit = settings.FREE_DAILY_LIMIT
     reserved = False
@@ -206,7 +284,16 @@ async def process(
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="文件内容为空")
 
         result = await run_in_threadpool(
-            _run_processing, data, fmt, quality, max_width, max_pixels, mode, target_kb
+            _run_processing,
+            data,
+            fmt,
+            quality,
+            max_width,
+            max_pixels,
+            mode,
+            target_kb,
+            watermark,
+            white_background,
         )
     except ImageTooLargeError as exc:
         if reserved:
@@ -230,6 +317,8 @@ async def process(
         raise
 
     download_name = f"{_safe_stem(file.filename)}.{result.format.lower()}"
+    if settings.STATS_ENABLED:
+        _record_compression(ip, len(data), len(result.data))
     headers = {
         "Content-Disposition": _content_disposition(download_name),
         "Cache-Control": "no-store",
@@ -241,6 +330,8 @@ async def process(
         "X-Output-Size": str(len(result.data)),
         "X-Quality": str(result.quality),
         "X-Auto-Quality": "1" if result.auto_quality else "0",
+        "X-Watermark": "1" if result.watermark else "0",
+        "X-White-Background": "1" if result.background else "0",
         "X-Plan": "pro" if is_pro else "free",
     }
     if result.target_met is not None:

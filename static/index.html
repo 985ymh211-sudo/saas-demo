@@ -14,6 +14,9 @@
   :root {
     --bg: #f5f6fa;
     --surface: #ffffff;
+    --surface-2: #f9fafb;
+    --surface-3: #f3f4f6;
+    --surface-tint: #fbfbff;
     --border: #e5e7eb;
     --border-strong: #d1d5db;
     --text: #111827;
@@ -22,13 +25,148 @@
     --primary: #4f46e5;
     --primary-hover: #4338ca;
     --primary-soft: #eef2ff;
+    --primary-border: #c7d2fe;
+    --primary-ring: rgba(79, 70, 229, .15);
+    --primary-ring-strong: rgba(79, 70, 229, .3);
     --success: #047857;
     --success-soft: #ecfdf5;
+    --success-border: #a7f3d0;
+    --success-text: #065f46;
     --warning: #b45309;
     --warning-soft: #fffbeb;
+    --warning-border: #fde68a;
+    --warning-text: #92400e;
+    --warning-strong-border: #fcd34d;
     --danger: #b91c1c;
     --danger-soft: #fef2f2;
+    --danger-border: #fecaca;
+    --header-bg: rgba(255, 255, 255, .86);
+    --shadow-card: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 28px rgba(16, 24, 40, .06);
+    --shadow-modal: 0 24px 64px rgba(15, 23, 42, .28);
+    --modal-backdrop: rgba(15, 23, 42, .62);
+    --toast-bg: #1f2937;
+    --toast-text: #fff;
+    --toast-warn-bg: #92400e;
+    --toast-error-bg: #b91c1c;
+    --switch-off: #d1d5db;
+    --switch-knob: #ffffff;
+    --spinner-track: #c7d2fe;
+    --checker-a: #e5e7eb;
+    --checker-b: #f9fafb;
+    --backdrop: rgba(15, 23, 42, .62);
+    --compare-tag-bg: rgba(15, 23, 42, .62);
+    --compare-handle-bg: #ffffff;
+    --compare-handle-ring: rgba(15, 23, 42, .22);
+    --toolbar-hover: #f3f4f6;
+    --btn-bg: #ffffff;
+    --btn-hover: #f9fafb;
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
     --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  }
+
+  /* 暗色主题：通过 html[data-theme="dark"] 切换；所有组件只引用上面的变量 */
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0b1020;
+    --surface: #151b2e;
+    --surface-2: #1b2237;
+    --surface-3: #232b45;
+    --surface-tint: #171e33;
+    --border: #2a3350;
+    --border-strong: #3b476b;
+    --text: #eef1f8;
+    --text-2: #b6bfd6;
+    --text-3: #8c97b4;
+    --primary: #818cf8;
+    --primary-hover: #a5b4fc;
+    --primary-soft: rgba(129, 140, 248, .14);
+    --primary-border: rgba(129, 140, 248, .42);
+    --primary-ring: rgba(129, 140, 248, .22);
+    --primary-ring-strong: rgba(129, 140, 248, .40);
+    --success: #34d399;
+    --success-soft: rgba(52, 211, 153, .12);
+    --success-border: rgba(52, 211, 153, .38);
+    --success-text: #6ee7b7;
+    --warning: #fbbf24;
+    --warning-soft: rgba(251, 191, 36, .12);
+    --warning-border: rgba(251, 191, 36, .38);
+    --warning-text: #fcd34d;
+    --warning-strong-border: rgba(251, 191, 36, .55);
+    --danger: #f87171;
+    --danger-soft: rgba(248, 113, 113, .12);
+    --danger-border: rgba(248, 113, 113, .40);
+    --header-bg: rgba(11, 16, 32, .82);
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, .35), 0 12px 32px rgba(0, 0, 0, .38);
+    --shadow-modal: 0 24px 64px rgba(0, 0, 0, .6);
+    --modal-backdrop: rgba(2, 6, 18, .72);
+    --toast-bg: #e5e7eb;
+    --toast-text: #111827;
+    --toast-warn-bg: #b45309;
+    --toast-error-bg: #b91c1c;
+    --switch-off: #3b476b;
+    --switch-knob: #f8fafc;
+    --spinner-track: rgba(129, 140, 248, .35);
+    --checker-a: #232b45;
+    --checker-b: #1b2237;
+    --backdrop: rgba(2, 6, 18, .72);
+    --compare-tag-bg: rgba(2, 6, 18, .74);
+    --compare-handle-bg: #f8fafc;
+    --compare-handle-ring: rgba(2, 6, 18, .5);
+    --toolbar-hover: #232b45;
+    --btn-bg: #1b2237;
+    --btn-hover: #232b45;
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238c97b4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  }
+
+  /* 未手动选择主题时，跟随系统偏好自动进入暗色 */
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme]) {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --surface: #151b2e;
+      --surface-2: #1b2237;
+      --surface-3: #232b45;
+      --surface-tint: #171e33;
+      --border: #2a3350;
+      --border-strong: #3b476b;
+      --text: #eef1f8;
+      --text-2: #b6bfd6;
+      --text-3: #8c97b4;
+      --primary: #818cf8;
+      --primary-hover: #a5b4fc;
+      --primary-soft: rgba(129, 140, 248, .14);
+      --primary-border: rgba(129, 140, 248, .42);
+      --primary-ring: rgba(129, 140, 248, .22);
+      --primary-ring-strong: rgba(129, 140, 248, .40);
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, .12);
+      --success-border: rgba(52, 211, 153, .38);
+      --success-text: #6ee7b7;
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, .12);
+      --warning-border: rgba(251, 191, 36, .38);
+      --warning-text: #fcd34d;
+      --warning-strong-border: rgba(251, 191, 36, .55);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, .12);
+      --danger-border: rgba(248, 113, 113, .40);
+      --header-bg: rgba(11, 16, 32, .82);
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, .35), 0 12px 32px rgba(0, 0, 0, .38);
+      --shadow-modal: 0 24px 64px rgba(0, 0, 0, .6);
+      --modal-backdrop: rgba(2, 6, 18, .72);
+      --toast-bg: #e5e7eb;
+      --toast-text: #111827;
+      --toast-warn-bg: #b45309;
+      --toast-error-bg: #b91c1c;
+      --switch-off: #3b476b;
+      --switch-knob: #f8fafc;
+      --spinner-track: rgba(129, 140, 248, .35);
+      --checker-a: #232b45;
+      --checker-b: #1b2237;
+      --btn-bg: #1b2237;
+      --btn-hover: #232b45;
+      --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238c97b4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    }
   }
 
   *, *::before, *::after { box-sizing: border-box; }
@@ -57,7 +195,7 @@
   /* ---------- 顶栏 ---------- */
   .site-header {
     position: sticky; top: 0; z-index: 20;
-    background: rgba(255, 255, 255, .86);
+    background: var(--header-bg);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border);
@@ -83,7 +221,7 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 20px;
-    box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 28px rgba(16, 24, 40, .06);
+    box-shadow: var(--shadow-card);
     padding: 24px;
   }
 
@@ -94,7 +232,7 @@
     padding: 34px 20px;
     text-align: center;
     cursor: pointer;
-    background: #fbfbff;
+    background: var(--surface-tint);
     transition: border-color .15s, background .15s;
   }
   .dropzone:hover { border-color: var(--primary); background: var(--primary-soft); }
@@ -123,11 +261,11 @@
   .dropzone.compact .drop-title { font-size: 13.5px; font-weight: 500; color: var(--text-2); }
 
   /* ---------- 已选文件列表 ---------- */
-  .file-panel { margin-top: 14px; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: #fff; }
+  .file-panel { margin-top: 14px; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--surface); }
   .panel-head {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     padding: 9px 14px;
-    background: #f9fafb;
+    background: var(--surface-2);
     border-bottom: 1px solid var(--border);
     font-size: 13px; color: var(--text-2);
   }
@@ -145,7 +283,7 @@
   .thumb {
     width: 40px; height: 40px; flex: none;
     border-radius: 8px; object-fit: contain;
-    background: #f3f4f6; border: 1px solid var(--border);
+    background: var(--surface-3); border: 1px solid var(--border);
   }
   .file-meta { min-width: 0; flex: 1; }
   .file-name { font-size: 13.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -176,7 +314,7 @@
     padding: 0 12px;
     border: 1px solid var(--border-strong);
     border-radius: 10px;
-    background: #fff;
+    background: var(--btn-bg);
     font-size: 14px;
     outline: none;
     transition: border-color .15s, box-shadow .15s;
@@ -190,9 +328,9 @@
     cursor: pointer;
   }
   .field select:focus,
-  .field input[type="number"]:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, .15); }
+  .field input[type="number"]:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-ring); }
   .field select:disabled,
-  .field input:disabled { background-color: #f9fafb; color: var(--text-3); cursor: not-allowed; }
+  .field input:disabled { background-color: var(--surface-2); color: var(--text-3); cursor: not-allowed; }
   .field input[type="range"] { width: 100%; height: 24px; accent-color: var(--primary); cursor: pointer; }
   .field input[type="range"]:disabled { cursor: not-allowed; opacity: .5; }
   .field-hint { margin: 0; font-size: 12px; color: var(--text-3); min-height: 18px; }
@@ -211,18 +349,18 @@
   .switch input {
     appearance: none; -webkit-appearance: none;
     width: 36px; height: 20px; margin: 0; border-radius: 999px;
-    background: #d1d5db; position: relative; cursor: pointer;
+    background: var(--switch-off); position: relative; cursor: pointer;
     transition: background .15s;
   }
   .switch input::after {
     content: ''; position: absolute; top: 2px; left: 2px;
-    width: 16px; height: 16px; border-radius: 50%; background: #fff;
+    width: 16px; height: 16px; border-radius: 50%; background: var(--switch-knob);
     box-shadow: 0 1px 3px rgba(15, 23, 42, .25);
     transition: transform .15s;
   }
   .switch input:checked { background: var(--primary); }
   .switch input:checked::after { transform: translateX(16px); }
-  .switch input:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(79, 70, 229, .3); }
+  .switch input:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--primary-ring-strong); }
   .switch input:disabled { opacity: .5; cursor: not-allowed; }
   .target-input {
     display: inline-flex; align-items: center; gap: 6px;
@@ -231,11 +369,11 @@
   .target-input input {
     width: 96px; height: 32px; padding: 0 8px;
     border: 1px solid var(--border-strong); border-radius: 8px;
-    background: #fff; font-size: 13px; outline: none;
+    background: var(--btn-bg); font-size: 13px; outline: none;
     transition: border-color .15s, box-shadow .15s;
   }
-  .target-input input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, .15); }
-  .target-input input:disabled { background: #f9fafb; color: var(--text-3); cursor: not-allowed; }
+  .target-input input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-ring); }
+  .target-input input:disabled { background: var(--surface-2); color: var(--text-3); cursor: not-allowed; }
   .smart-hint { margin: 0; font-size: 12px; color: var(--text-3); }
 
   .actions-row { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
@@ -254,16 +392,16 @@
     height: 40px; padding: 0 18px;
     border: 1px solid var(--border-strong);
     border-radius: 10px;
-    background: #fff;
+    background: var(--btn-bg);
     color: var(--text);
     font-size: 14px; font-weight: 600;
     text-decoration: none; white-space: nowrap;
     cursor: pointer;
     transition: background .15s, border-color .15s, box-shadow .15s, transform .05s;
   }
-  .btn:hover { background: #f9fafb; }
+  .btn:hover { background: var(--btn-hover); }
   .btn:active { transform: translateY(1px); }
-  .btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(79, 70, 229, .3); }
+  .btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--primary-ring-strong); }
   .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
   .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; margin-left: auto; }
   .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
@@ -272,7 +410,7 @@
 
   /* ---------- 进度 ---------- */
   .progress-wrap { margin-top: 16px; }
-  .progress-track { height: 8px; border-radius: 999px; background: #e5e7eb; overflow: hidden; }
+  .progress-track { height: 8px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
   .progress-bar {
     height: 100%; width: 0;
     border-radius: 999px;
@@ -285,12 +423,12 @@
   .summary-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     margin-top: 16px; padding: 10px 14px;
-    border: 1px solid #a7f3d0; border-radius: 12px;
+    border: 1px solid var(--success-border); border-radius: 12px;
     background: var(--success-soft);
-    color: #065f46;
+    color: var(--success-text);
     font-size: 13.5px; font-weight: 500;
   }
-  .summary-bar.is-warn { border-color: #fde68a; background: var(--warning-soft); color: #92400e; }
+  .summary-bar.is-warn { border-color: var(--warning-border); background: var(--warning-soft); color: var(--warning-text); }
 
   /* ---------- 结果列表 ---------- */
   .result-list { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
@@ -300,15 +438,15 @@
     align-items: center; gap: 14px;
     padding: 10px 12px;
     border: 1px solid var(--border); border-radius: 12px;
-    background: #fff;
+    background: var(--surface);
   }
-  .result-row.is-error { border-color: #fecaca; background: var(--danger-soft); }
+  .result-row.is-error { border-color: var(--danger-border); background: var(--danger-soft); }
   .result-thumbs { display: flex; align-items: center; gap: 6px; }
   .result-thumbs .arrow { color: var(--text-3); font-size: 13px; }
   .thumb-lg {
     width: 48px; height: 48px; flex: none;
     border-radius: 8px; object-fit: contain;
-    background: #f3f4f6; border: 1px solid var(--border);
+    background: var(--surface-3); border: 1px solid var(--border);
   }
   .thumb-placeholder {
     display: flex; align-items: center; justify-content: center;
@@ -327,7 +465,7 @@
   }
   .badge-success { background: var(--success-soft); color: var(--success); }
   .badge-warn { background: var(--warning-soft); color: var(--warning); }
-  .badge-neutral { background: #f3f4f6; color: var(--text-2); }
+  .badge-neutral { background: var(--surface-3); color: var(--text-2); }
   .tag {
     padding: 1px 6px; border-radius: 6px;
     background: var(--primary-soft); color: var(--primary);
@@ -335,7 +473,7 @@
   }
   .spinner {
     width: 16px; height: 16px;
-    border: 2px solid #c7d2fe; border-top-color: var(--primary);
+    border: 2px solid var(--spinner-track); border-top-color: var(--primary);
     border-radius: 50%;
     animation: spin .7s linear infinite;
   }
@@ -366,8 +504,8 @@
     overflow: auto;
     display: flex; flex-direction: column; gap: 12px;
     padding: 18px 20px 20px;
-    background: #fff; border-radius: 18px;
-    box-shadow: 0 24px 64px rgba(15, 23, 42, .28);
+    background: var(--surface); border-radius: 18px;
+    box-shadow: var(--shadow-modal);
   }
   .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
   .modal-title { margin: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
@@ -375,12 +513,12 @@
   .compare-viewport {
     display: flex; justify-content: center;
     padding: 10px; border-radius: 12px;
-    background: #f3f4f6; overflow: hidden;
+    background: var(--surface-3); overflow: hidden;
   }
   .compare-stage {
     position: relative; flex: none;
     overflow: hidden; border-radius: 8px;
-    background: repeating-conic-gradient(#e5e7eb 0% 25%, #f9fafb 0% 50%) 50% / 16px 16px;
+    background: repeating-conic-gradient(var(--checker-a) 0% 25%, var(--checker-b) 0% 50%) 50% / 16px 16px;
     line-height: 0;
     cursor: ew-resize;
     touch-action: none;
@@ -396,7 +534,7 @@
   .compare-tag {
     position: absolute; top: 8px; z-index: 2;
     padding: 2px 8px; border-radius: 999px;
-    background: rgba(15, 23, 42, .62); color: #fff;
+    background: var(--compare-tag-bg); color: #fff;
     font-size: 11px; font-weight: 600; line-height: 1.5;
   }
   .tag-left { left: 8px; }
@@ -436,8 +574,8 @@
     transition: opacity .2s, transform .2s;
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
-  .toast.warn { background: #92400e; }
-  .toast.error { background: #b91c1c; }
+  .toast.warn { background: var(--toast-warn-bg); }
+  .toast.error { background: var(--toast-error-bg); }
 
   /* ---------- 额度徽章 ---------- */
   .header-right { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -452,16 +590,16 @@
   }
   .quota-badge strong { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
   .quota-badge:hover { border-color: var(--primary); background: var(--primary-soft); }
-  .quota-badge:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(79, 70, 229, .3); }
+  .quota-badge:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--primary-ring-strong); }
   .quota-badge .quota-upgrade {
     margin-left: 8px; padding: 4px 9px; border-radius: 999px;
     background: var(--primary); color: #fff; font-size: 12px; font-weight: 600;
   }
-  .quota-badge.is-low { border-color: #fcd34d; background: var(--warning-soft); color: var(--warning); }
+  .quota-badge.is-low { border-color: var(--warning-strong-border); background: var(--warning-soft); color: var(--warning); }
   .quota-badge.is-low strong { color: var(--warning); }
-  .quota-badge.is-low .quota-upgrade { background: #b45309; }
+  .quota-badge.is-low .quota-upgrade { background: var(--warning); }
   .quota-badge.is-pro {
-    border-color: #c7d2fe; background: var(--primary-soft);
+    border-color: var(--primary-border); background: var(--primary-soft);
     color: var(--primary); font-weight: 600; padding-right: 12px;
   }
   .quota-badge.is-pro:hover { border-color: var(--primary); }
@@ -477,9 +615,9 @@
   .price-card {
     display: flex; flex-direction: column; gap: 6px;
     padding: 14px; border: 1px solid var(--border); border-radius: 14px;
-    background: #fbfbff;
+    background: var(--surface-tint);
   }
-  .price-card.is-featured { border-color: #c7d2fe; background: var(--primary-soft); }
+  .price-card.is-featured { border-color: var(--primary-border); background: var(--primary-soft); }
   .price-name { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--text-2); }
   .price-tag { font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
   .price-tag small { font-size: 12px; font-weight: 500; color: var(--text-3); letter-spacing: 0; }
@@ -493,31 +631,31 @@
   .code-row { display: flex; gap: 8px; }
   .code-row input {
     flex: 1; min-width: 0; height: 40px; padding: 0 12px;
-    border: 1px solid var(--border-strong); border-radius: 10px; background: #fff;
+    border: 1px solid var(--border-strong); border-radius: 10px; background: var(--btn-bg);
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
     font-size: 14px; letter-spacing: .06em; text-transform: uppercase; outline: none;
     transition: border-color .15s, box-shadow .15s;
   }
   .code-row input::placeholder { letter-spacing: .04em; color: var(--text-3); }
   .code-row input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, .15); }
-  .code-row input:disabled { background: #f9fafb; color: var(--text-3); }
+  .code-row input:disabled { background: var(--surface-2); color: var(--text-3); }
   .code-row .btn-primary { margin-left: 0; }
   .code-error { margin: 0; font-size: 12.5px; color: var(--danger); min-height: 19px; line-height: 1.5; }
   .code-error.ok { color: var(--success); }
   .pro-active-box {
-    padding: 12px 14px; border: 1px solid #a7f3d0; border-radius: 12px;
-    background: var(--success-soft); color: #065f46;
+    padding: 12px 14px; border: 1px solid var(--success-border); border-radius: 12px;
+    background: var(--success-soft); color: var(--success-text);
     font-size: 13.5px; line-height: 1.65;
   }
   .pro-active-box strong { font-weight: 700; }
   .pro-active-box p { margin: 0; }
-  .pro-active-box p + p { margin-top: 4px; color: #047857; font-size: 12.5px; }
+  .pro-active-box p + p { margin-top: 4px; color: var(--success); font-size: 12.5px; }
 
   /* ---------- Pro API Key ---------- */
   .api-box {
     display: flex; flex-direction: column; gap: 8px;
     padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px;
-    background: #fbfbff;
+    background: var(--surface-tint);
   }
   .api-box h4 { margin: 0; font-size: 13px; font-weight: 700; }
   .api-desc { margin: 0; font-size: 12.5px; color: var(--text-2); line-height: 1.6; }
@@ -527,17 +665,83 @@
   .api-key-value {
     flex: 1; min-width: 0; height: 34px; padding: 0 10px;
     display: flex; align-items: center;
-    border: 1px solid var(--border-strong); border-radius: 8px; background: #fff;
+    border: 1px solid var(--border-strong); border-radius: 8px; background: var(--btn-bg);
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
     font-size: 12.5px; word-break: break-all;
   }
   .api-secret {
-    padding: 8px 10px; border-radius: 8px; border: 1px dashed #a7f3d0;
-    background: var(--success-soft); color: #065f46;
+    padding: 8px 10px; border-radius: 8px; border: 1px dashed var(--success-border);
+    background: var(--success-soft); color: var(--success-text);
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
     font-size: 12.5px; word-break: break-all; line-height: 1.55;
   }
   .api-endpoint { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 12px; color: var(--text-2); }
+
+  /* ---------- 顶栏主题 / 语言切换 ---------- */
+  .header-tools { display: inline-flex; align-items: center; gap: 6px; }
+  .tool-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 32px; padding: 0 10px;
+    border: 1px solid var(--border); border-radius: 8px;
+    background: var(--surface-2); color: var(--text-2);
+    font-size: 12.5px; font-weight: 600; cursor: pointer;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .tool-btn:hover { background: var(--toolbar-hover); color: var(--text); }
+  .tool-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--primary-ring-strong); }
+  .tool-icon { font-size: 14px; line-height: 1; }
+
+  /* ---------- Pro 电商工具 ---------- */
+  .pro-tools {
+    margin-top: 16px;
+    padding: 16px;
+    border: 1px solid var(--primary-border);
+    border-radius: 14px;
+    background: var(--primary-soft);
+  }
+  .pro-tools-head { margin-bottom: 12px; }
+  .pro-tools-title { display: inline; margin: 0; font-size: 14px; font-weight: 700; color: var(--text); }
+  .pro-badge {
+    display: inline-block; margin-left: 8px; padding: 1px 7px;
+    border-radius: 999px; background: var(--primary); color: #fff;
+    font-size: 11px; font-weight: 700; vertical-align: 1px;
+  }
+  .pro-tools-hint { margin: 6px 0 0; font-size: 12px; color: var(--text-2); }
+  .pro-tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px 16px;
+  }
+  .pro-tools-grid .field input[type="text"] {
+    width: 100%; height: 36px; padding: 0 10px;
+    border: 1px solid var(--border-strong); border-radius: 8px;
+    background: var(--btn-bg); color: var(--text);
+    font-size: 13px; outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .pro-tools-grid .field input[type="text"]:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-ring); }
+  .pro-tools-grid .field input[type="text"]:disabled { background: var(--surface-2); color: var(--text-3); cursor: not-allowed; }
+  .pro-tools-grid .field select { height: 36px; font-size: 13px; }
+  .pro-tools-grid .field .switch { align-items: center; }
+  .pro-tools.is-locked .pro-tools-grid { pointer-events: none; opacity: .55; }
+  .pro-lock-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    margin-top: 12px; padding-top: 12px;
+    border-top: 1px dashed var(--primary-border);
+  }
+  .pro-lock-hint { margin: 0; font-size: 12.5px; color: var(--text-2); cursor: pointer; }
+  .pro-lock-row .btn-primary { margin-left: 0; }
+
+  /* ---------- 累计压缩统计 ---------- */
+  .stats-bar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin-top: 14px; padding: 9px 14px;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--surface-2); color: var(--text-2);
+    font-size: 12.5px; line-height: 1.5;
+  }
+  .stats-icon { display: inline-flex; color: var(--primary); flex: none; }
+  .stats-bar strong { color: var(--text); font-weight: 700; }
 
   /* ---------- 响应式 ---------- */
   @media (max-width: 720px) {
@@ -562,27 +766,49 @@
   }
   @media (max-width: 560px) {
     .header-note { display: none; }
+    .header-inner { gap: 8px; }
+    .tools-label { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   }
 </style>
+<script>
+  // 首屏前同步设置主题，避免深色模式下加载时闪白；与主脚本中的 key 保持一致
+  (function () {
+    try {
+      var saved = localStorage.getItem('imgtool.theme');
+      var dark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    } catch (e) { /* 隐私模式下忽略 */ }
+  })();
+</script>
 </head>
 <body>
 
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="/" aria-label="图片压缩工具 首页">
+    <a class="brand" href="/" aria-label="图片压缩工具 首页" data-i18n-aria="brand.aria">
       <span class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
       </span>
-      <span class="brand-name">图片压缩工具</span>
+      <span class="brand-name" data-i18n="brand.name">图片压缩工具</span>
     </a>
     <div class="header-right">
-      <span class="header-note">免费 · 无需登录 · 不保存图片</span>
-      <button type="button" id="quotaBadge" class="quota-badge" aria-haspopup="dialog" aria-controls="proModal" title="查看额度与 Pro 升级">
+      <span class="header-note" data-i18n="header.note">免费 · 无需登录 · 不保存图片</span>
+      <div class="header-tools">
+        <button type="button" id="themeToggle" class="tool-btn" data-i18n-aria="theme.toggleAria" aria-label="切换深色 / 浅色主题">
+          <span class="tool-icon" id="themeIcon" aria-hidden="true">◐</span>
+          <span class="tools-label" id="themeLabel">深色</span>
+        </button>
+        <button type="button" id="langToggle" class="tool-btn" data-i18n-aria="lang.toggleAria" aria-label="切换界面语言">
+          <span class="tool-icon" aria-hidden="true">文</span>
+          <span class="tools-label" id="langLabel">EN</span>
+        </button>
+      </div>
+      <button type="button" id="quotaBadge" class="quota-badge" aria-haspopup="dialog" aria-controls="proModal" data-i18n-title="quota.title" title="查看额度与 Pro 升级">
         <span id="quotaText">今日免费剩余：<strong id="quotaRemaining">—</strong> 张</span>
-        <span id="quotaCta" class="quota-upgrade">升级 Pro</span>
+        <span id="quotaCta" class="quota-upgrade" data-i18n="quota.cta">升级 Pro</span>
       </button>
     </div>
   </div>
@@ -590,19 +816,19 @@
 
 <main class="container">
   <section class="hero">
-    <h1>把图片压小，清晰依旧</h1>
-    <p>在线压缩与格式转换：支持 JPG / PNG / WebP / AVIF / ICO，保留透明通道与色彩配置，可批量处理、等比缩放、智能压缩。</p>
+    <h1 data-i18n="hero.title">把图片压小，清晰依旧</h1>
+    <p data-i18n="hero.subtitle">在线压缩与格式转换：支持 JPG / PNG / WebP / AVIF / ICO，保留透明通道与色彩配置，可批量处理、等比缩放、智能压缩。</p>
   </section>
 
   <section class="card" aria-labelledby="toolTitle">
-    <h2 id="toolTitle" class="sr-only">上传并压缩图片</h2>
+    <h2 id="toolTitle" class="sr-only" data-i18n="tool.title">上传并压缩图片</h2>
 
-    <div id="dropZone" class="dropzone" role="button" tabindex="0" aria-label="拖拽图片到这里，或点击选择文件">
+    <div id="dropZone" class="dropzone" role="button" tabindex="0" aria-label="拖拽图片到这里，或点击选择文件" data-i18n-aria="drop.aria">
       <div class="drop-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
       </div>
       <p class="drop-title" id="dropTitle"></p>
-      <p class="drop-sub">也可以直接粘贴截图（Ctrl / ⌘ + V）</p>
+      <p class="drop-sub" data-i18n="drop.paste">也可以直接粘贴截图（Ctrl / ⌘ + V）</p>
       <p id="dropMeta" class="drop-meta">支持 JPG / PNG / WebP / AVIF / ICO / GIF / BMP / TIFF · 单张最大 25MB · 免费每次最多 3 张</p>
       <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp,image/tiff,image/x-icon,.jpg,.jpeg,.png,.webp,.avif,.gif,.bmp,.tif,.tiff,.ico" multiple class="sr-only" tabindex="-1">
     </div>
@@ -610,51 +836,104 @@
     <div id="filePanel" class="file-panel" hidden>
       <div class="panel-head">
         <span id="fileSummary" class="panel-title"></span>
-        <button type="button" id="clearBtn" class="text-btn">清空</button>
+        <button type="button" id="clearBtn" class="text-btn" data-i18n="files.clear">清空</button>
       </div>
       <div id="fileList" class="file-list"></div>
     </div>
 
     <div class="options">
       <div class="field">
-        <label for="formatSelect">输出格式</label>
+        <label for="formatSelect" data-i18n="opt.format">输出格式</label>
         <select id="formatSelect">
-          <option value="AUTO" selected>保持原格式（推荐）</option>
-          <option value="WEBP">WebP（体积更小）</option>
-          <option value="JPEG">JPEG（兼容性好）</option>
-          <option value="PNG">PNG（无损）</option>
-          <option id="avifOption" value="AVIF">AVIF（最小，较慢）</option>
+          <option value="AUTO" selected data-i18n="opt.format.auto">保持原格式（推荐）</option>
+          <option value="WEBP" data-i18n="opt.format.webp">WebP（体积更小）</option>
+          <option value="JPEG" data-i18n="opt.format.jpeg">JPEG（兼容性好）</option>
+          <option value="PNG" data-i18n="opt.format.png">PNG（无损）</option>
+          <option id="avifOption" value="AVIF" data-i18n="opt.format.avif">AVIF（最小，较慢）</option>
         </select>
-        <p class="field-hint">GIF / BMP / TIFF / ICO 转 WebP</p>
+        <p class="field-hint" data-i18n="opt.format.hint">GIF / BMP / TIFF / ICO 转 WebP</p>
       </div>
       <div class="field" id="qualityField">
-        <label for="qualityRange">质量 <output id="qualityValue" for="qualityRange">80</output></label>
+        <label for="qualityRange"><span data-i18n="opt.quality">质量</span> <output id="qualityValue" for="qualityRange">80</output></label>
         <input type="range" id="qualityRange" min="1" max="100" value="80" step="1">
         <p class="field-hint" id="qualityHint">数值越低体积越小，画质损失越多</p>
       </div>
       <div class="field">
-        <label for="maxWidthInput">最大宽度（可选）</label>
-        <input type="number" id="maxWidthInput" min="16" max="16384" step="1" inputmode="numeric" placeholder="不缩放">
-        <p class="field-hint">留空不缩放；只缩小，不放大</p>
+        <label for="maxWidthInput" data-i18n="opt.maxWidth">最大宽度（可选）</label>
+        <input type="number" id="maxWidthInput" min="16" max="16384" step="1" inputmode="numeric" placeholder="不缩放" data-i18n-placeholder="opt.maxWidth.placeholder">
+        <p class="field-hint" data-i18n="opt.maxWidth.hint">留空不缩放；只缩小，不放大</p>
       </div>
     </div>
 
     <div class="smart-row">
-      <label class="switch" title="按目标体积或画质阈值自动选择最合适的质量">
+      <label class="switch" data-i18n-title="smart.toggleTitle" title="按目标体积或画质阈值自动选择最合适的质量">
         <input type="checkbox" id="smartToggle">
-        <span>智能压缩</span>
+        <span data-i18n="smart.toggle">智能压缩</span>
       </label>
       <label class="target-input" for="targetKbInput">
-        <span>目标大小（KB，可选）</span>
-        <input type="number" id="targetKbInput" min="1" max="50000" step="1" inputmode="numeric" placeholder="自动" disabled>
+        <span data-i18n="smart.target">目标大小（KB，可选）</span>
+        <input type="number" id="targetKbInput" min="1" max="50000" step="1" inputmode="numeric" placeholder="自动" data-i18n-placeholder="smart.target.placeholder" disabled>
       </label>
       <p class="smart-hint" id="smartHint">开启后自动选择画质；填写目标大小则尽量压到该体积以内</p>
     </div>
 
+    <div id="proTools" class="pro-tools" data-i18n-aria="proTools.aria" aria-label="Pro 电商工具：白底图与文字水印">
+      <div class="pro-tools-head">
+        <h3 class="pro-tools-title" data-i18n="proTools.title">电商主图工具</h3>
+        <span class="pro-badge" data-i18n="proTools.badge">Pro</span>
+        <p class="pro-tools-hint" data-i18n="proTools.hint">批量垫白底、添加文字水印，适合电商主图与商品图</p>
+      </div>
+      <div class="pro-tools-grid">
+        <div class="field">
+          <label class="switch" data-i18n-title="proTools.whiteTitle" title="把透明图合成到纯白背景，并把接近纯白的背景统一为纯白">
+            <input type="checkbox" id="whiteBgToggle">
+            <span data-i18n="proTools.white">垫白底</span>
+          </label>
+          <p class="field-hint" data-i18n="proTools.whiteHint">透明区域合成纯白；接近纯白的背景也会统一为纯白</p>
+        </div>
+        <div class="field">
+          <label for="wmTextInput" data-i18n="proTools.wmText">水印文字（可选）</label>
+          <input type="text" id="wmTextInput" maxlength="40" autocomplete="off" placeholder="例如：店铺名 / 版权" data-i18n-placeholder="proTools.wmText.placeholder" disabled>
+          <p class="field-hint" id="wmTextHint" data-i18n="proTools.wmTextHint">留空不添加水印；最多 40 个字符</p>
+        </div>
+        <div class="field">
+          <label for="wmPosition" data-i18n="proTools.wmPosition">水印位置</label>
+          <select id="wmPosition" disabled>
+            <option value="bottom-right" selected data-i18n="proTools.pos.bottomRight">右下角</option>
+            <option value="bottom-left" data-i18n="proTools.pos.bottomLeft">左下角</option>
+            <option value="top-right" data-i18n="proTools.pos.topRight">右上角</option>
+            <option value="top-left" data-i18n="proTools.pos.topLeft">左上角</option>
+            <option value="center" data-i18n="proTools.pos.center">居中</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="wmColor" data-i18n="proTools.wmColor">水印颜色</label>
+          <select id="wmColor" disabled>
+            <option value="white" selected data-i18n="proTools.color.white">白字黑描边</option>
+            <option value="black" data-i18n="proTools.color.black">黑字白描边</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="wmOpacity"><span data-i18n="proTools.wmOpacity">透明度</span> <output id="wmOpacityValue" for="wmOpacity">50</output>%</label>
+          <input type="range" id="wmOpacity" min="10" max="100" value="50" step="1" disabled>
+          <p class="field-hint" data-i18n="proTools.wmOpacityHint">数值越高越清晰；建议 30–60</p>
+        </div>
+        <div class="field">
+          <label for="wmSize"><span data-i18n="proTools.wmSize">字号</span> <output id="wmSizeValue" for="wmSize">6</output>%</label>
+          <input type="range" id="wmSize" min="2" max="20" value="6" step="1" disabled>
+          <p class="field-hint" data-i18n="proTools.wmSizeHint">占图片短边百分比；长文字会自动缩小</p>
+        </div>
+      </div>
+      <div id="proLockRow" class="pro-lock-row" hidden>
+        <p class="pro-lock-hint" data-i18n="proTools.locked">水印与白底图为 Pro 专属功能，升级后即可使用</p>
+        <button type="button" id="proToolsUpgrade" class="btn btn-sm btn-primary" data-i18n="proTools.upgrade">升级 Pro 解锁</button>
+      </div>
+    </div>
+
     <div class="actions-row">
-      <p id="staleHint" class="stale-hint" hidden>设置已变更，点击「开始压缩」重新处理即可生效。</p>
-      <button type="button" id="cancelBtn" class="btn btn-ghost" hidden>取消</button>
-      <button type="button" id="processBtn" class="btn btn-primary" disabled>开始压缩</button>
+      <p id="staleHint" class="stale-hint" hidden data-i18n="actions.stale">设置已变更，点击「开始压缩」重新处理即可生效。</p>
+      <button type="button" id="cancelBtn" class="btn btn-ghost" hidden data-i18n="actions.cancel">取消</button>
+      <button type="button" id="processBtn" class="btn btn-primary" disabled data-i18n="actions.process">开始压缩</button>
     </div>
 
     <div id="progressWrap" class="progress-wrap" hidden>
@@ -664,25 +943,33 @@
 
     <div id="summaryBar" class="summary-bar" hidden>
       <span id="summaryText"></span>
-      <button type="button" id="zipBtn" class="btn btn-sm">下载全部 (ZIP)</button>
+      <button type="button" id="zipBtn" class="btn btn-sm" data-i18n="actions.zip">下载全部 (ZIP)</button>
+    </div>
+
+    <div id="statsBar" class="stats-bar" hidden>
+      <span class="stats-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+      </span>
+      <span id="statsText"></span>
     </div>
 
     <div id="resultList" class="result-list"></div>
   </section>
 
-  <section class="features" aria-label="产品特点">
-    <div class="feature"><strong>图片不落盘</strong><span>只在服务器内存中处理，不保存、不记录、不分享</span></div>
-    <div class="feature"><strong>透明通道不丢失</strong><span>PNG 转 WebP / AVIF 保留透明底，转 JPG 自动垫白</span></div>
-    <div class="feature"><strong>方向不跑偏，隐私更干净</strong><span>自动按 EXIF 旋转，并清除 GPS 等元数据</span></div>
-    <div class="feature"><strong>智能压缩</strong><span>自动选择最优画质，或按目标体积二分查找最小可行体积</span></div>
-    <div class="feature"><strong>更多格式</strong><span>支持 ICO 图标与 AVIF 输出；AVIF 不可用时自动隐藏</span></div>
+  <section class="features" aria-label="产品特点" data-i18n-aria="features.aria">
+    <div class="feature"><strong data-i18n="features.f1.t">图片不落盘</strong><span data-i18n="features.f1.d">只在服务器内存中处理，不保存、不记录、不分享</span></div>
+    <div class="feature"><strong data-i18n="features.f2.t">透明通道不丢失</strong><span data-i18n="features.f2.d">PNG 转 WebP / AVIF 保留透明底，转 JPG 自动垫白</span></div>
+    <div class="feature"><strong data-i18n="features.f3.t">方向不跑偏，隐私更干净</strong><span data-i18n="features.f3.d">自动按 EXIF 旋转，并清除 GPS 等元数据</span></div>
+    <div class="feature"><strong data-i18n="features.f4.t">智能压缩</strong><span data-i18n="features.f4.d">自动选择最优画质，或按目标体积二分查找最小可行体积</span></div>
+    <div class="feature"><strong data-i18n="features.f5.t">电商主图工具</strong><span data-i18n="features.f5.d">Pro 专属：批量垫白底、添加文字水印（位置 / 透明度 / 颜色可选）</span></div>
+    <div class="feature"><strong data-i18n="features.f6.t">更多格式</strong><span data-i18n="features.f6.d">支持 ICO 图标与 AVIF 输出；AVIF 不可用时自动隐藏</span></div>
   </section>
 </main>
 
 <footer class="site-footer">
   <div class="container">
-    <p>图片仅用于本次处理，完成后不会保存在服务器上 · 单张上限 <span id="footerLimit">25</span>MB</p>
-    <p><a href="/docs" target="_blank" rel="noopener">API 文档</a></p>
+    <p data-i18n="footer.privacy">图片仅用于本次处理，完成后不会保存在服务器上 · 单张上限 <span id="footerLimit">25</span>MB</p>
+    <p><a href="/docs" target="_blank" rel="noopener" data-i18n="footer.docs">API 文档</a></p>
   </div>
 </footer>
 
@@ -695,18 +982,18 @@
         <h3 id="compareTitle" class="modal-title"></h3>
         <p id="compareInfo" class="modal-info"></p>
       </div>
-      <button type="button" id="compareClose" class="icon-btn" aria-label="关闭对比">×</button>
+      <button type="button" id="compareClose" class="icon-btn" aria-label="关闭对比" data-i18n-aria="compare.close">×</button>
     </div>
     <div id="compareViewport" class="compare-viewport">
       <div id="compareStage" class="compare-stage">
-        <img id="compareOriginal" alt="原图" draggable="false">
-        <img id="compareResult" alt="压缩后" draggable="false">
-        <span class="compare-tag tag-left">原图</span>
-        <span class="compare-tag tag-right">压缩后</span>
+        <img id="compareOriginal" alt="原图" data-i18n-alt="compare.original" draggable="false">
+        <img id="compareResult" alt="压缩后" data-i18n-alt="compare.result" draggable="false">
+        <span class="compare-tag tag-left" data-i18n="compare.original">原图</span>
+        <span class="compare-tag tag-right" data-i18n="compare.result">压缩后</span>
         <div id="compareHandle" class="compare-handle" aria-hidden="true"></div>
       </div>
     </div>
-    <label class="sr-only" for="compareSlider">拖动对比原图与压缩后</label>
+    <label class="sr-only" for="compareSlider" data-i18n="compare.slider">拖动对比原图与压缩后</label>
     <input type="range" id="compareSlider" class="compare-slider" min="0" max="100" value="50" step="0.1">
   </div>
 </div>
@@ -717,26 +1004,26 @@
   <div class="modal-card pro-card">
     <div class="modal-head">
       <div>
-        <h3 id="proTitle" class="modal-title">升级 Pro，无限处理图片</h3>
+        <h3 id="proTitle" class="modal-title" data-i18n="pro.title">升级 Pro，无限处理图片</h3>
         <p id="proLead" class="pro-lead"></p>
       </div>
-      <button type="button" id="proClose" class="icon-btn" aria-label="关闭升级 Pro 弹窗">×</button>
+      <button type="button" id="proClose" class="icon-btn" aria-label="关闭升级 Pro 弹窗" data-i18n-aria="pro.close">×</button>
     </div>
     <div class="pro-body">
       <div id="proActive" class="pro-active-box" hidden></div>
       <div id="apiBox" class="api-box" hidden>
-        <h4>开发者 API（Pro 专属）</h4>
-        <p class="api-desc">生成 API Key 后，可在自己的脚本 / 应用里调用压缩接口：<span class="api-endpoint">POST /api/v1/compress</span>。Key 仅在生成时显示一次。</p>
+        <h4 data-i18n="api.title">开发者 API（Pro 专属）</h4>
+        <p class="api-desc" data-i18n="api.desc">生成 API Key 后，可在自己的脚本 / 应用里调用压缩接口：<span class="api-endpoint">POST /api/v1/compress</span>。Key 仅在生成时显示一次。</p>
         <div id="apiKeyRow" class="api-key-row" hidden>
           <span id="apiKeyValue" class="api-key-value"></span>
-          <button type="button" id="copyApiKeyBtn" class="btn btn-sm">复制</button>
-          <button type="button" id="rotateApiKeyBtn" class="btn btn-sm">轮换 Key</button>
-          <button type="button" id="revokeApiKeyBtn" class="btn btn-sm btn-ghost">撤销</button>
+          <button type="button" id="copyApiKeyBtn" class="btn btn-sm" data-i18n="api.copy">复制</button>
+          <button type="button" id="rotateApiKeyBtn" class="btn btn-sm" data-i18n="api.rotate">轮换 Key</button>
+          <button type="button" id="revokeApiKeyBtn" class="btn btn-sm btn-ghost" data-i18n="api.revoke">撤销</button>
         </div>
         <div id="apiSecret" class="api-secret" hidden></div>
         <div id="apiActions" class="api-actions">
-          <button type="button" id="createApiKeyBtn" class="btn btn-sm btn-primary">生成 API Key</button>
-          <a class="btn btn-sm" href="/docs#/Pro%20%E5%BC%80%E5%8F%91%E8%80%85%20API" target="_blank" rel="noopener">查看 API 文档</a>
+          <button type="button" id="createApiKeyBtn" class="btn btn-sm btn-primary" data-i18n="api.create">生成 API Key</button>
+          <a class="btn btn-sm" href="/docs#/Pro%20%E5%BC%80%E5%8F%91%E8%80%85%20API" target="_blank" rel="noopener" data-i18n="api.docs">查看 API 文档</a>
         </div>
         <p id="apiMsg" class="code-error" role="status" aria-live="polite"></p>
       </div>
@@ -744,24 +1031,24 @@
         <ul id="proBenefits" class="pro-benefits"></ul>
         <div class="price-grid">
           <div class="price-card">
-            <div class="price-name">Pro 月付 <span class="tag">30 天有效</span></div>
-            <div class="price-tag"><span id="priceMonthly">$4.99</span><small> / 月</small></div>
+            <div class="price-name"><span data-i18n="price.monthly.name">Pro 月付</span> <span class="tag" data-i18n="price.monthly.tag">30 天有效</span></div>
+            <div class="price-tag"><span id="priceMonthly">$4.99</span><small data-i18n="price.monthly.unit"> / 月</small></div>
             <p class="price-desc" id="monthlyDesc">激活后 30 天无限处理</p>
-            <a id="payMonthly" class="btn btn-paypal" href="https://www.paypal.com/paypalme/yourname" target="_blank" rel="noopener noreferrer">用 PayPal 付款</a>
+            <a id="payMonthly" class="btn btn-paypal" href="https://www.paypal.com/paypalme/yourname" target="_blank" rel="noopener noreferrer" data-i18n="price.paypal">用 PayPal 付款</a>
           </div>
           <div class="price-card is-featured">
-            <div class="price-name">Pro 终身 <span class="tag">一次买断</span></div>
-            <div class="price-tag"><span id="priceLifetime">$29</span><small> 一次</small></div>
-            <p class="price-desc">永久解锁，无需续费</p>
-            <a id="payLifetime" class="btn btn-paypal" href="https://www.paypal.com/paypalme/yourname" target="_blank" rel="noopener noreferrer">用 PayPal 付款</a>
+            <div class="price-name"><span data-i18n="price.lifetime.name">Pro 终身</span> <span class="tag" data-i18n="price.lifetime.tag">一次买断</span></div>
+            <div class="price-tag"><span id="priceLifetime">$29</span><small data-i18n="price.lifetime.unit"> 一次</small></div>
+            <p class="price-desc" data-i18n="price.lifetime.desc">永久解锁，无需续费</p>
+            <a id="payLifetime" class="btn btn-paypal" href="https://www.paypal.com/paypalme/yourname" target="_blank" rel="noopener noreferrer" data-i18n="price.paypal">用 PayPal 付款</a>
           </div>
         </div>
         <p id="proPayNote" class="pro-note"></p>
         <div class="code-box">
-          <label for="codeInput">已有激活码？输入后立即解锁 Pro</label>
+          <label for="codeInput" data-i18n="code.label">已有激活码？输入后立即解锁 Pro</label>
           <div class="code-row">
-            <input type="text" id="codeInput" maxlength="32" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
-            <button type="button" id="activateBtn" class="btn btn-primary">激活 Pro</button>
+            <input type="text" id="codeInput" maxlength="32" placeholder="XXXX-XXXX-XXXX" data-i18n-placeholder="code.inputPlaceholder" autocomplete="off" autocapitalize="characters" spellcheck="false">
+            <button type="button" id="activateBtn" class="btn btn-primary" data-i18n="code.activate">激活 Pro</button>
           </div>
           <p id="codeMsg" class="code-error" role="alert" aria-live="polite"></p>
         </div>
@@ -791,16 +1078,530 @@
     lifetime_price: '$29',
     monthly_days: 30,
     contact: '',
-    benefits: [
-      '无限张数：不再受每日免费额度限制',
-      '大图处理：单张像素上限提升至 1 亿像素',
-      '批量处理：一次最多处理 30 张（免费版 3 张）',
-      '开发者 API：生成 API Key 调用 /api/v1/compress',
-      '原有能力全部保留：透明通道、EXIF 方向修正、ICC 色彩、隐私剥离',
-    ],
   };
 
   const $ = (id) => document.getElementById(id);
+
+  // ===== 中英双语字典 =====
+  // 所有界面文案集中在这里；t(key) 按当前语言取值，缺省回退中文。
+  const I18N = {
+    zh: {
+      'brand.aria': '图片压缩工具 首页',
+      'brand.name': '图片压缩工具',
+      'header.note': '免费 · 无需登录 · 不保存图片',
+      'theme.toggleAria': '切换深色 / 浅色主题',
+      'theme.toDark': '深色',
+      'theme.toLight': '浅色',
+      'lang.toggleAria': '切换界面语言',
+      'lang.next': 'EN',
+      'quota.title': '查看额度与 Pro 升级',
+      'quota.cta': '升级 Pro',
+      'quota.loading': '今日免费剩余：',
+      'quota.unit': ' 张',
+      'quota.proUnlocked': 'Pro 已解锁 · 无限处理',
+      'quota.ariaFree': '今日免费剩余 {n} 张，查看并升级 Pro',
+      'quota.ariaPro': 'Pro 已解锁，查看 Pro 状态',
+      'quota.ariaLoading': '查看免费额度与升级 Pro',
+      'hero.title': '把图片压小，清晰依旧',
+      'hero.subtitle': '在线压缩与格式转换：支持 JPG / PNG / WebP / AVIF / ICO，保留透明通道与色彩配置，可批量处理、等比缩放、智能压缩。',
+      'tool.title': '上传并压缩图片',
+      'drop.aria': '拖拽图片到这里，或点击选择文件',
+      'drop.paste': '也可以直接粘贴截图（Ctrl / ⌘ + V）',
+      'drop.meta': '支持 JPG / PNG / WebP / AVIF / ICO / GIF / BMP / TIFF · 单张最大 {mb}MB · {tail}',
+      'drop.metaFree': '免费每次最多 {limit} 张',
+      'drop.metaPro': '最多 {limit} 张',
+      'files.clear': '清空',
+      'opt.format': '输出格式',
+      'opt.format.auto': '保持原格式（推荐）',
+      'opt.format.webp': 'WebP（体积更小）',
+      'opt.format.jpeg': 'JPEG（兼容性好）',
+      'opt.format.png': 'PNG（无损）',
+      'opt.format.avif': 'AVIF（最小，较慢）',
+      'opt.format.hint': 'GIF / BMP / TIFF / ICO 转 WebP',
+      'opt.quality': '质量',
+      'opt.quality.hint': '数值越低体积越小，画质损失越多',
+      'opt.maxWidth': '最大宽度（可选）',
+      'opt.maxWidth.placeholder': '不缩放',
+      'opt.maxWidth.hint': '留空不缩放；只缩小，不放大',
+      'smart.toggleTitle': '按目标体积或画质阈值自动选择最合适的质量',
+      'smart.toggle': '智能压缩',
+      'smart.target': '目标大小（KB，可选）',
+      'smart.target.placeholder': '自动',
+      'smart.hint': '开启后自动选择画质；填写目标大小则尽量压到该体积以内',
+      'smart.hintOn': '智能压缩已开启：将自动选择最优画质',
+      'smart.hintOnTarget': '将二分查找不超过目标体积的最高质量；PNG 压不到目标时自动改用 WebP',
+      'smart.hintOnNoTarget': '未填目标大小：自动选择画质上限（约 90）进行压缩',
+      'quality.hint.smart': '智能压缩已开启：将自动选择最优画质',
+      'quality.hint.png': 'PNG 为无损压缩，质量参数不生效',
+      'quality.hint.auto': '仅对 JPG / WebP / AVIF 生效；PNG 无损',
+      'quality.hint.fixed': '数值越低体积越小，画质损失越多',
+      'proTools.aria': 'Pro 电商工具：白底图与文字水印',
+      'proTools.title': '电商主图工具',
+      'proTools.badge': 'Pro',
+      'proTools.hint': '批量垫白底、添加文字水印，适合电商主图与商品图',
+      'proTools.whiteTitle': '把透明图合成到纯白背景，并把接近纯白的背景统一为纯白',
+      'proTools.white': '垫白底',
+      'proTools.whiteHint': '透明区域合成纯白；接近纯白的背景也会统一为纯白',
+      'proTools.wmText': '水印文字（可选）',
+      'proTools.wmText.placeholder': '例如：店铺名 / 版权',
+      'proTools.wmTextHint': '留空不添加水印；最多 {max} 个字符',
+      'proTools.wmPosition': '水印位置',
+      'proTools.pos.bottomRight': '右下角',
+      'proTools.pos.bottomLeft': '左下角',
+      'proTools.pos.topRight': '右上角',
+      'proTools.pos.topLeft': '左上角',
+      'proTools.pos.center': '居中',
+      'proTools.wmColor': '水印颜色',
+      'proTools.color.white': '白字黑描边',
+      'proTools.color.black': '黑字白描边',
+      'proTools.wmOpacity': '透明度',
+      'proTools.wmOpacityHint': '数值越高越清晰；建议 30–60',
+      'proTools.wmSize': '字号',
+      'proTools.wmSizeHint': '占图片短边百分比；长文字会自动缩小',
+      'proTools.locked': '水印与白底图为 Pro 专属功能，升级后即可使用',
+      'proTools.upgrade': '升级 Pro 解锁',
+      'actions.stale': '设置已变更，点击「开始压缩」重新处理即可生效。',
+      'actions.cancel': '取消',
+      'actions.process': '开始压缩',
+      'actions.processing': '处理中…',
+      'actions.zip': '下载全部 (ZIP)',
+      'features.aria': '产品特点',
+      'features.f1.t': '图片不落盘',
+      'features.f1.d': '只在服务器内存中处理，不保存、不记录、不分享',
+      'features.f2.t': '透明通道不丢失',
+      'features.f2.d': 'PNG 转 WebP / AVIF 保留透明底，转 JPG 自动垫白',
+      'features.f3.t': '方向不跑偏，隐私更干净',
+      'features.f3.d': '自动按 EXIF 旋转，并清除 GPS 等元数据',
+      'features.f4.t': '智能压缩',
+      'features.f4.d': '自动选择最优画质，或按目标体积二分查找最小可行体积',
+      'features.f5.t': '电商主图工具',
+      'features.f5.d': 'Pro 专属：批量垫白底、添加文字水印（位置 / 透明度 / 颜色可选）',
+      'features.f6.t': '更多格式',
+      'features.f6.d': '支持 ICO 图标与 AVIF 输出；AVIF 不可用时自动隐藏',
+      'footer.privacy': '图片仅用于本次处理，完成后不会保存在服务器上 · 单张上限 {mb}MB',
+      'footer.docs': 'API 文档',
+      'compare.close': '关闭对比',
+      'compare.original': '原图',
+      'compare.result': '压缩后',
+      'compare.slider': '拖动对比原图与压缩后',
+      'pro.title': '升级 Pro，无限处理图片',
+      'pro.close': '关闭升级 Pro 弹窗',
+      'pro.titleQuota': '今日免费额度已用完',
+      'pro.leadQuota': '每个 IP 每天可免费处理 {limit} 张，今天的额度已经用完。升级 Pro 可立即解锁无限张数、更大像素、电商主图工具与批量处理。',
+      'pro.leadDefault': '解锁无限张数、更大像素、电商主图工具与批量处理，原有隐私保护与图片质量全部保留。',
+      'pro.leadTools': '水印与白底图是 Pro 专属的电商主图工具，升级 Pro 后即可使用，同时解锁无限张数、更大像素与批量处理。',
+      'pro.activeTitle': 'Pro 已解锁',
+      'pro.activeLead': '感谢支持，所有限制已解除。',
+      'pro.activePlan': '{plan} 已生效：无限张数 · 最高 {pixels} · 一次最多 {batch} 张',
+      'pro.activeApi': '开发者 API 已启用：可生成 API Key 调用 /api/v1/compress。',
+      'pro.activeExpires': '有效期至 {date}，到期后自动回到免费额度，API Key 同步失效。',
+      'pro.activeLifetime': '永久有效，无需续费。',
+      'pro.activeTools': '电商主图工具已解锁：可在主界面批量垫白底、添加文字水印。',
+      'pro.planFallback': 'Pro',
+      'pro.pixelFallback': '1 亿像素',
+      'api.title': '开发者 API（Pro 专属）',
+      'api.desc': '生成 API Key 后，可在自己的脚本 / 应用里调用压缩接口：POST /api/v1/compress。Key 仅在生成时显示一次。',
+      'api.copy': '复制',
+      'api.rotate': '轮换 Key',
+      'api.revoke': '撤销',
+      'api.create': '生成 API Key',
+      'api.docs': '查看 API 文档',
+      'api.secret': '新 API Key（只显示这一次，请立即保存）：{key}',
+      'api.msgCreated': '已生成 API Key',
+      'api.msgRotated': '已轮换，旧 Key 立即失效',
+      'api.msgRevoked': '已撤销 API Key',
+      'api.msgCopied': '已复制到剪贴板',
+      'api.msgCopyFail': '复制失败，请长按 / 选中上方明文手动复制',
+      'api.msgFail': '操作失败（HTTP {status}）',
+      'api.msgErr': '生成失败，请稍后重试',
+      'api.msgRevokeErr': '撤销失败，请稍后重试',
+      'api.confirmRevoke': '确定撤销当前 API Key 吗？撤销后使用该 Key 的脚本将无法继续调用。',
+      'price.monthly.name': 'Pro 月付',
+      'price.monthly.tag': '30 天有效',
+      'price.monthly.unit': ' / 月',
+      'price.monthly.desc': '激活后 {days} 天无限处理',
+      'price.lifetime.name': 'Pro 终身',
+      'price.lifetime.tag': '一次买断',
+      'price.lifetime.unit': ' 一次',
+      'price.lifetime.desc': '永久解锁，无需续费',
+      'price.paypal': '用 PayPal 付款',
+      'pro.payNote': '付款后请保留 PayPal 交易号，并联系站长{contact}获取激活码。激活码人工发放，一码一用，首次兑换后绑定当前网络 IP。',
+      'pro.contact': '（{contact}）',
+      'code.label': '已有激活码？输入后立即解锁 Pro',
+      'code.activate': '激活 Pro',
+      'code.activating': '激活中…',
+      'code.msgEmpty': '请输入激活码',
+      'code.msgFail': '激活失败（HTTP {status}）',
+      'code.msgNet': '网络异常，请检查网络后重试',
+      'code.msgPro': 'Pro 已解锁，感谢支持！',
+      'code.msgProAgain': 'Pro 已解锁，继续无限处理吧',
+      'code.inputPlaceholder': 'XXXX-XXXX-XXXX',
+      'file.dropTitleEmpty': '拖拽图片到这里，或 ',
+      'file.dropTitleHas': '已选 {n} 张，继续拖拽或 ',
+      'file.dropLink': '点击选择',
+      'file.summary': '已选 {n} 张 · 共 {total}',
+      'file.remove': '移除',
+      'file.removeAria': '移除 {name}',
+      'file.unnamed': '未命名文件',
+      'file.batchPro': '最多一次处理 {limit} 张，已忽略「{label}」等文件',
+      'file.batchFree': '免费版一次最多处理 {limit} 张，升级 Pro 可处理更多（已忽略「{label}」等文件）',
+      'file.notImage': '「{label}」不是支持的图片格式',
+      'file.empty': '「{label}」是空文件',
+      'file.tooBig': '「{label}」超过 {mb}MB 上限',
+      'file.rejectedMore': '（共 {n} 项被忽略）',
+      'file.waiting': '等待处理',
+      'file.processing': '处理中…',
+      'file.failed': '处理失败',
+      'file.failedDefault': '处理失败，请稍后重试',
+      'file.netError': '网络异常，请检查网络后重试',
+      'file.failedHttp': '处理失败（HTTP {status}）',
+      'file.wouldGrow': '压缩后反而变大了，可尝试降低质量或换一种格式',
+      'file.autoQuality': '自动质量 {q}',
+      'file.compare': '对比',
+      'file.download': '下载',
+      'file.downloadAlt': '压缩后：{name}',
+      'file.originalAlt': '原图：{name}',
+      'file.note.auto': '已垫白底',
+      'file.note.watermark': '已添加水印',
+      'summary.doneSaved': '已完成 {n} 张 · {before} → {after} · 节省 {pct}%',
+      'summary.doneGrew': '已完成 {n} 张 · {before} → {after} · 增大了 {pct}%',
+      'progress.text': '正在处理 {done} / {total}…',
+      'process.widthInvalid': '最大宽度需为 {min}–{max} 的整数，留空表示不缩放',
+      'process.failedSome': '有 {n} 张处理失败，可查看原因后重试',
+      'process.cancelled': '已取消，保留了已完成的 {n} 张结果',
+      'process.zipFailed': '打包失败：{msg}',
+      'process.zipUnknown': '未知错误',
+      'stats.files': '累计已压缩 <strong>{n}</strong> 张',
+      'stats.saved': '累计节省 <strong>{size}</strong>',
+      'stats.savedPct': '（{pct}%）',
+      'stats.empty': '还没有累计统计：成功处理图片后，这里会显示你累计节省的体积',
+      'stats.note': '仅统计本机 IP 的字节数与张数，不保存图片',
+      'toast.proInvalid': 'Pro 激活码无效或已使用',
+      'toast.uploadBad': '上传失败，请稍后重试',
+      'benefit.unlimited': '无限张数：不再受每日免费额度限制',
+      'benefit.pixels': '大图处理：单张像素上限提升至 1 亿像素',
+      'benefit.batch': '批量处理：一次最多处理 30 张（免费版 3 张）',
+      'benefit.api': '开发者 API：生成 API Key 调用 /api/v1/compress',
+      'benefit.tools': '电商主图工具：批量垫白底、添加文字水印（位置 / 透明度 / 颜色可选）',
+      'benefit.keep': '原有能力全部保留：透明通道、EXIF 方向修正、ICC 色彩、隐私剥离',
+    },
+    en: {
+      'brand.aria': 'Image compressor home',
+      'brand.name': 'Image Compressor',
+      'header.note': 'Free · No sign-up · Images never stored',
+      'theme.toggleAria': 'Toggle dark / light theme',
+      'theme.toDark': 'Dark',
+      'theme.toLight': 'Light',
+      'lang.toggleAria': 'Toggle interface language',
+      'lang.next': '中文',
+      'quota.title': 'Check quota and upgrade to Pro',
+      'quota.cta': 'Upgrade Pro',
+      'quota.loading': 'Free left today: ',
+      'quota.unit': ' images',
+      'quota.proUnlocked': 'Pro unlocked · Unlimited',
+      'quota.ariaFree': '{n} free images left today. Check and upgrade to Pro',
+      'quota.ariaPro': 'Pro unlocked. View Pro status',
+      'quota.ariaLoading': 'Check free quota and upgrade to Pro',
+      'hero.title': 'Shrink images, keep them sharp',
+      'hero.subtitle': 'Online compression and format conversion: JPG / PNG / WebP / AVIF / ICO, keeping transparency and color profiles. Batch processing, proportional resizing, smart compression.',
+      'tool.title': 'Upload and compress images',
+      'drop.aria': 'Drag images here, or click to choose files',
+      'drop.paste': 'You can also paste a screenshot (Ctrl / ⌘ + V)',
+      'drop.meta': 'Supports JPG / PNG / WebP / AVIF / ICO / GIF / BMP / TIFF · Up to {mb}MB each · {tail}',
+      'drop.metaFree': 'Free: up to {limit} at a time',
+      'drop.metaPro': 'Up to {limit} at a time',
+      'files.clear': 'Clear',
+      'opt.format': 'Output format',
+      'opt.format.auto': 'Keep original (recommended)',
+      'opt.format.webp': 'WebP (smaller)',
+      'opt.format.jpeg': 'JPEG (widely supported)',
+      'opt.format.png': 'PNG (lossless)',
+      'opt.format.avif': 'AVIF (smallest, slower)',
+      'opt.format.hint': 'GIF / BMP / TIFF / ICO become WebP',
+      'opt.quality': 'Quality',
+      'opt.quality.hint': 'Lower value = smaller file, more quality loss',
+      'opt.maxWidth': 'Max width (optional)',
+      'opt.maxWidth.placeholder': 'No resize',
+      'opt.maxWidth.hint': 'Leave empty to skip; shrinks only, never upscales',
+      'smart.toggleTitle': 'Automatically pick the best quality for the target size or quality threshold',
+      'smart.toggle': 'Smart compression',
+      'smart.target': 'Target size (KB, optional)',
+      'smart.target.placeholder': 'Auto',
+      'smart.hint': 'Picks quality automatically; if a target size is set, tries to fit within it',
+      'smart.hintOn': 'Smart compression on: will pick the best quality automatically',
+      'smart.hintOnTarget': 'Binary search for the highest quality under the target; PNG falls back to WebP if it cannot reach it',
+      'smart.hintOnNoTarget': 'No target size: compress at the quality ceiling (about 90)',
+      'quality.hint.smart': 'Smart compression on: quality is chosen automatically',
+      'quality.hint.png': 'PNG is lossless; the quality value has no effect',
+      'quality.hint.auto': 'Only affects JPG / WebP / AVIF; PNG is lossless',
+      'quality.hint.fixed': 'Lower value = smaller file, more quality loss',
+      'proTools.aria': 'Pro e-commerce tools: white background and text watermark',
+      'proTools.title': 'E-commerce main image tools',
+      'proTools.badge': 'Pro',
+      'proTools.hint': 'Batch white background and text watermark for product images',
+      'proTools.whiteTitle': 'Flatten transparent areas onto pure white, and normalize near-white backgrounds to pure white',
+      'proTools.white': 'White background',
+      'proTools.whiteHint': 'Transparent areas become pure white; near-white backgrounds are normalized too',
+      'proTools.wmText': 'Watermark text (optional)',
+      'proTools.wmText.placeholder': 'e.g. shop name / copyright',
+      'proTools.wmTextHint': 'Leave empty for no watermark; up to {max} characters',
+      'proTools.wmPosition': 'Watermark position',
+      'proTools.pos.bottomRight': 'Bottom right',
+      'proTools.pos.bottomLeft': 'Bottom left',
+      'proTools.pos.topRight': 'Top right',
+      'proTools.pos.topLeft': 'Top left',
+      'proTools.pos.center': 'Center',
+      'proTools.wmColor': 'Watermark color',
+      'proTools.color.white': 'White with black outline',
+      'proTools.color.black': 'Black with white outline',
+      'proTools.wmOpacity': 'Opacity',
+      'proTools.wmOpacityHint': 'Higher = more visible; 30–60 recommended',
+      'proTools.wmSize': 'Font size',
+      'proTools.wmSizeHint': 'Percent of the shorter side; long text shrinks automatically',
+      'proTools.locked': 'Watermark and white background are Pro features. Upgrade to unlock.',
+      'proTools.upgrade': 'Upgrade to Pro',
+      'actions.stale': 'Settings changed. Click “Compress” to apply them.',
+      'actions.cancel': 'Cancel',
+      'actions.process': 'Compress',
+      'actions.processing': 'Processing…',
+      'actions.zip': 'Download all (ZIP)',
+      'features.aria': 'Product features',
+      'features.f1.t': 'Nothing is stored',
+      'features.f1.d': 'Processed in server memory only. Not saved, logged or shared.',
+      'features.f2.t': 'Transparency preserved',
+      'features.f2.d': 'PNG to WebP / AVIF keeps alpha; JPEG gets a white background automatically.',
+      'features.f3.t': 'Correct orientation, cleaner privacy',
+      'features.f3.d': 'Auto-rotates by EXIF and strips GPS and other metadata.',
+      'features.f4.t': 'Smart compression',
+      'features.f4.d': 'Auto-picks the best quality, or binary-searches for the smallest feasible size.',
+      'features.f5.t': 'E-commerce image tools',
+      'features.f5.d': 'Pro: batch white background and text watermark (position / opacity / color).',
+      'features.f6.t': 'More formats',
+      'features.f6.d': 'ICO input and AVIF output; AVIF hides automatically when unavailable.',
+      'footer.privacy': 'Images are only used for this run and never stored · Up to {mb}MB each',
+      'footer.docs': 'API docs',
+      'compare.close': 'Close comparison',
+      'compare.original': 'Original',
+      'compare.result': 'Compressed',
+      'compare.slider': 'Drag to compare original and compressed',
+      'pro.title': 'Upgrade to Pro, process unlimited images',
+      'pro.close': 'Close upgrade dialog',
+      'pro.titleQuota': 'Today’s free quota is used up',
+      'pro.leadQuota': 'Each IP can process {limit} images per day for free, and today’s quota is gone. Upgrade to Pro to unlock unlimited images, larger pixels, e-commerce tools and batch processing.',
+      'pro.leadDefault': 'Unlock unlimited images, larger pixels, e-commerce tools and batch processing. All privacy and quality protections stay.',
+      'pro.leadTools': 'Watermark and white background are Pro e-commerce tools. Upgrade to use them, plus unlimited images, larger pixels and batch processing.',
+      'pro.activeTitle': 'Pro unlocked',
+      'pro.activeLead': 'Thanks for your support. All limits are lifted.',
+      'pro.activePlan': '{plan} active: unlimited images · up to {pixels} · {batch} per batch',
+      'pro.activeApi': 'Developer API enabled: generate an API Key to call /api/v1/compress.',
+      'pro.activeExpires': 'Valid until {date}. After expiry it returns to the free quota and the API Key stops working.',
+      'pro.activeLifetime': 'Lifetime license. No renewal needed.',
+      'pro.activeTools': 'E-commerce tools unlocked: batch white background and text watermark on the main page.',
+      'pro.planFallback': 'Pro',
+      'pro.pixelFallback': '100 MP',
+      'api.title': 'Developer API (Pro)',
+      'api.desc': 'Generate an API Key to call the compression endpoint from your own scripts or apps: POST /api/v1/compress. The key is shown only once.',
+      'api.copy': 'Copy',
+      'api.rotate': 'Rotate key',
+      'api.revoke': 'Revoke',
+      'api.create': 'Generate API Key',
+      'api.docs': 'API docs',
+      'api.secret': 'New API Key (shown only once, save it now): {key}',
+      'api.msgCreated': 'API Key generated',
+      'api.msgRotated': 'Key rotated. The old key is now invalid.',
+      'api.msgRevoked': 'API Key revoked',
+      'api.msgCopied': 'Copied to clipboard',
+      'api.msgCopyFail': 'Copy failed. Select the key above and copy it manually.',
+      'api.msgFail': 'Request failed (HTTP {status})',
+      'api.msgErr': 'Generation failed. Please try again.',
+      'api.msgRevokeErr': 'Revoke failed. Please try again.',
+      'api.confirmRevoke': 'Revoke the current API Key? Scripts using it will stop working.',
+      'price.monthly.name': 'Pro Monthly',
+      'price.monthly.tag': 'Valid 30 days',
+      'price.monthly.unit': ' / mo',
+      'price.monthly.desc': 'Unlimited processing for {days} days',
+      'price.lifetime.name': 'Pro Lifetime',
+      'price.lifetime.tag': 'One-time',
+      'price.lifetime.unit': ' once',
+      'price.lifetime.desc': 'Permanent unlock, no renewal',
+      'price.paypal': 'Pay with PayPal',
+      'pro.payNote': 'Keep your PayPal transaction ID and contact the owner{contact} for an activation code. Codes are issued manually, single-use, and bind to your current IP on first redemption.',
+      'pro.contact': ' ({contact})',
+      'code.label': 'Have an activation code? Enter it to unlock Pro instantly',
+      'code.activate': 'Activate Pro',
+      'code.activating': 'Activating…',
+      'code.msgEmpty': 'Please enter an activation code',
+      'code.msgFail': 'Activation failed (HTTP {status})',
+      'code.msgNet': 'Network error. Please check your connection and retry.',
+      'code.msgPro': 'Pro unlocked. Thanks for your support!',
+      'code.msgProAgain': 'Pro is unlocked. Enjoy unlimited processing!',
+      'code.inputPlaceholder': 'XXXX-XXXX-XXXX',
+      'file.dropTitleEmpty': 'Drag images here, or ',
+      'file.dropTitleHas': '{n} selected. Drag more or ',
+      'file.dropLink': 'click to choose',
+      'file.summary': '{n} selected · {total} total',
+      'file.remove': 'Remove',
+      'file.removeAria': 'Remove {name}',
+      'file.unnamed': 'Unnamed file',
+      'file.batchPro': 'Up to {limit} at a time. Ignored “{label}” and others',
+      'file.batchFree': 'Free plan allows {limit} at a time. Upgrade to Pro for more (ignored “{label}” and others)',
+      'file.notImage': '“{label}” is not a supported image format',
+      'file.empty': '“{label}” is an empty file',
+      'file.tooBig': '“{label}” exceeds the {mb}MB limit',
+      'file.rejectedMore': ' ({n} items ignored)',
+      'file.waiting': 'Waiting',
+      'file.processing': 'Processing…',
+      'file.failed': 'Failed',
+      'file.failedDefault': 'Processing failed. Please try again.',
+      'file.netError': 'Network error. Please check your connection and retry.',
+      'file.failedHttp': 'Processing failed (HTTP {status})',
+      'file.wouldGrow': 'The result got bigger. Try a lower quality or another format.',
+      'file.autoQuality': 'Auto quality {q}',
+      'file.compare': 'Compare',
+      'file.download': 'Download',
+      'file.downloadAlt': 'Compressed: {name}',
+      'file.originalAlt': 'Original: {name}',
+      'file.note.auto': 'White background applied',
+      'file.note.watermark': 'Watermark applied',
+      'summary.doneSaved': '{n} done · {before} → {after} · saved {pct}%',
+      'summary.doneGrew': '{n} done · {before} → {after} · grew {pct}%',
+      'progress.text': 'Processing {done} / {total}…',
+      'process.widthInvalid': 'Max width must be an integer between {min} and {max}; leave empty for no resize',
+      'process.failedSome': '{n} images failed. Check the reasons and retry.',
+      'process.cancelled': 'Cancelled. Kept the {n} finished results.',
+      'process.zipFailed': 'Zip failed: {msg}',
+      'process.zipUnknown': 'Unknown error',
+      'stats.files': '<strong>{n}</strong> images compressed',
+      'stats.saved': '<strong>{size}</strong> saved',
+      'stats.savedPct': ' ({pct}%)',
+      'stats.empty': 'No stats yet. After processing, your total saved size will show here.',
+      'stats.note': 'Only bytes and image counts for this IP are counted. Images are never stored.',
+      'toast.proInvalid': 'Invalid or already used Pro code',
+      'toast.uploadBad': 'Upload failed. Please try again.',
+      'benefit.unlimited': 'Unlimited images: no daily free quota',
+      'benefit.pixels': 'Large images: up to 100 megapixels per image',
+      'benefit.batch': 'Batch processing: up to 30 images at a time (free: 3)',
+      'benefit.api': 'Developer API: generate an API Key for /api/v1/compress',
+      'benefit.tools': 'E-commerce tools: batch white background and text watermark (position / opacity / color)',
+      'benefit.keep': 'Everything else stays: transparency, EXIF orientation, ICC profiles, privacy stripping',
+    },
+  };
+
+  function t(key, params) {
+    const dict = I18N[state.lang] || I18N.zh;
+    let text = dict[key] != null ? dict[key] : (I18N.zh[key] != null ? I18N.zh[key] : key);
+    if (params) {
+      for (const [k, v] of Object.entries(params)) {
+        text = text.split('{' + k + '}').join(String(v));
+      }
+    }
+    return text;
+  }
+
+  // 用 innerHTML 插入字典里的受信任文案（仅用于含 <strong> 的统计文案）
+  function tHtml(key, params) {
+    return t(key, params);
+  }
+
+  function applyI18n(root = document) {
+    root.querySelectorAll('[data-i18n]').forEach((el) => {
+      el.textContent = t(el.getAttribute('data-i18n'));
+    });
+    root.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+      el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria')));
+    });
+    root.querySelectorAll('[data-i18n-title]').forEach((el) => {
+      el.setAttribute('title', t(el.getAttribute('data-i18n-title')));
+    });
+    root.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder')));
+    });
+    root.querySelectorAll('[data-i18n-alt]').forEach((el) => {
+      el.setAttribute('alt', t(el.getAttribute('data-i18n-alt')));
+    });
+  }
+
+  // ===== 主题 =====
+  const THEME_KEY = 'imgtool.theme';
+  const LANG_KEY = 'imgtool.lang';
+
+  function systemTheme() {
+    try {
+      return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    } catch (_) {
+      return 'light';
+    }
+  }
+
+  function savedTheme() {
+    try {
+      const v = localStorage.getItem(THEME_KEY);
+      return v === 'dark' || v === 'light' ? v : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function applyTheme(theme, persist) {
+    state.theme = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', state.theme);
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, state.theme); } catch (_) { /* 隐私模式下忽略 */ }
+    }
+    if (themeIcon) themeIcon.textContent = state.theme === 'dark' ? '☀' : '☾';
+    if (themeLabel) themeLabel.textContent = t(state.theme === 'dark' ? 'theme.toLight' : 'theme.toDark');
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', state.theme === 'dark' ? '#0b1020' : '#4f46e5');
+  }
+
+  function savedLang() {
+    try {
+      const v = localStorage.getItem(LANG_KEY);
+      return v === 'zh' || v === 'en' ? v : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function applyLang(lang, persist) {
+    state.lang = lang === 'en' ? 'en' : 'zh';
+    document.documentElement.lang = state.lang === 'en' ? 'en' : 'zh-CN';
+    document.title = state.lang === 'en'
+      ? 'Image Compressor · Compress JPG/PNG/WebP/AVIF/ICO free, images never stored'
+      : '图片压缩工具 · 在线压缩 JPG/PNG/WebP/AVIF/ICO，免费且不保存图片';
+    if (persist) {
+      try { localStorage.setItem(LANG_KEY, state.lang); } catch (_) { /* 隐私模式下忽略 */ }
+    }
+    applyI18n();
+    if (langLabel) langLabel.textContent = t('lang.next');
+    if (themeLabel) themeLabel.textContent = t(state.theme === 'dark' ? 'theme.toLight' : 'theme.toDark');
+    if (wmTextHint) wmTextHint.textContent = t('proTools.wmTextHint', { max: wmTextMax() });
+    render();
+    renderQuota();
+    renderDropMeta();
+    renderStats();
+    if (!proModal.hidden) renderProModal();
+  }
+
+  function wmTextMax() {
+    const limits = state.usage && state.usage.limits;
+    if (limits && limits.watermark_text_max) return limits.watermark_text_max;
+    return 40;
+  }
+
+  function syncProToolsUi() {
+    const pro = isPro();
+    const running = state.running;
+    if (proLockRow) proLockRow.hidden = pro;
+    if (proTools) proTools.classList.toggle('is-locked', !pro);
+    const fields = [whiteBgToggle, wmPosition, wmColor, wmOpacity, wmSize];
+    fields.forEach((el) => { if (el) el.disabled = running || !pro; });
+    if (wmTextInput) wmTextInput.disabled = running || !pro;
+    if (wmTextInput && wmTextInput.maxLength !== wmTextMax()) wmTextInput.maxLength = wmTextMax();
+    if (wmOpacityValue) wmOpacityValue.textContent = wmOpacity ? wmOpacity.value : '50';
+    if (wmSizeValue) wmSizeValue.textContent = wmSize ? wmSize.value : '6';
+  }
+
 
   const dropZone = $('dropZone');
   const fileInput = $('fileInput');
@@ -835,6 +1636,26 @@
   const quotaText = $('quotaText');
   const quotaCta = $('quotaCta');
   const footerLimit = $('footerLimit');
+
+  const themeToggle = $('themeToggle');
+  const themeIcon = $('themeIcon');
+  const themeLabel = $('themeLabel');
+  const langToggle = $('langToggle');
+  const langLabel = $('langLabel');
+  const proTools = $('proTools');
+  const whiteBgToggle = $('whiteBgToggle');
+  const wmTextInput = $('wmTextInput');
+  const wmTextHint = $('wmTextHint');
+  const wmPosition = $('wmPosition');
+  const wmColor = $('wmColor');
+  const wmOpacity = $('wmOpacity');
+  const wmOpacityValue = $('wmOpacityValue');
+  const wmSize = $('wmSize');
+  const wmSizeValue = $('wmSizeValue');
+  const proLockRow = $('proLockRow');
+  const proToolsUpgrade = $('proToolsUpgrade');
+  const statsBar = $('statsBar');
+  const statsText = $('statsText');
 
   const compareModal = $('compareModal');
   const compareTitle = $('compareTitle');
@@ -886,6 +1707,9 @@
     proModalReason: 'manual',
     health: null,
     apiSecretVisible: '',
+    lang: 'zh',
+    theme: 'light',
+    localStats: null,
   };
 
   // ---------- 小工具 ----------
@@ -927,13 +1751,46 @@
   function currentOptions() {
     const smart = smartToggle.checked;
     const targetRaw = targetKbInput.value.trim();
+    const pro = isPro();
     return {
       format: formatSelect.value,
       quality: qualityRange.value,
       maxWidth: maxWidthInput.value.trim(),
       smart,
       targetKb: smart ? targetRaw : '',
+      whiteBackground: pro && !!whiteBgToggle.checked,
+      watermark: pro ? wmTextInput.value.trim() : '',
+      wmPosition: pro ? wmPosition.value : 'bottom-right',
+      wmColor: pro ? wmColor.value : 'white',
+      wmOpacity: pro ? wmOpacity.value : '50',
+      wmSize: pro ? wmSize.value : '6',
     };
+  }
+
+  // ---------- Pro 电商工具 / 累计统计 ----------
+  function syncProToolOutputs() {
+    if (wmOpacityValue) wmOpacityValue.textContent = wmOpacity.value;
+    if (wmSizeValue) wmSizeValue.textContent = wmSize.value;
+  }
+
+  function renderStats() {
+    if (!statsBar || !statsText) return;
+    const enabled = !state.health || !state.health.features || state.health.features.stats !== false;
+    const serverStats = state.usage && state.usage.stats;
+    const stats = (serverStats && serverStats.files) ? serverStats : (serverStats || state.localStats);
+    if (!enabled) { statsBar.hidden = true; return; }
+    statsBar.hidden = false;
+    if (!stats || !stats.files) {
+      statsText.textContent = t('stats.empty');
+      statsText.title = t('stats.note');
+      return;
+    }
+    const saved = Math.max(0, Number(stats.saved_bytes) || 0);
+    const pct = Number(stats.saved_percent) || 0;
+    let html = tHtml('stats.files', { n: stats.files });
+    if (saved > 0) html += ' · ' + tHtml('stats.saved', { size: formatSize(saved) }) + tHtml('stats.savedPct', { pct });
+    statsText.innerHTML = html;
+    statsText.title = t('stats.note');
   }
 
   // ---------- 额度与 Pro ----------
@@ -977,6 +1834,11 @@
   }
 
   function formatPixelLimit(pixels) {
+    if (state.lang === 'en') {
+      if (pixels >= 1000000) return `${parseFloat((pixels / 1000000).toFixed(1))} MP`;
+      if (pixels >= 1000) return `${parseFloat((pixels / 1000).toFixed(1))}K pixels`;
+      return `${pixels} pixels`;
+    }
     if (pixels >= 100000000) return `${parseFloat((pixels / 100000000).toFixed(2))} 亿像素`;
     if (pixels >= 10000) return `${parseFloat((pixels / 10000).toFixed(2))} 万像素`;
     return `${pixels} 像素`;
@@ -985,7 +1847,7 @@
   function formatDateTime(iso) {
     const date = new Date(iso);
     if (Number.isNaN(date.getTime())) return iso;
-    return date.toLocaleString('zh-CN', {
+    return date.toLocaleString(state.lang === 'en' ? 'en-US' : 'zh-CN', {
       year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
     });
   }
@@ -1000,7 +1862,10 @@
         info.paypal_lifetime_link || info.paypal_link,
         DEFAULT_UPGRADE.paypal_lifetime_link
       ),
-      benefits: Array.isArray(info.benefits) && info.benefits.length ? info.benefits : DEFAULT_UPGRADE.benefits,
+      benefitKeys: [
+        'benefit.unlimited', 'benefit.pixels', 'benefit.batch',
+        'benefit.api', 'benefit.tools', 'benefit.keep',
+      ],
     };
   }
 
@@ -1008,36 +1873,40 @@
     const usage = state.usage;
     if (!usage) {
       quotaBadge.classList.remove('is-low', 'is-pro');
-      quotaText.replaceChildren('今日免费剩余：', h('strong', { id: 'quotaRemaining' }, '—'), ' 张');
+      quotaText.replaceChildren(
+        t('quota.loading'),
+        h('strong', { id: 'quotaRemaining' }, '—'),
+        t('quota.unit')
+      );
       quotaCta.hidden = false;
-      quotaBadge.setAttribute('aria-label', '查看免费额度与升级 Pro');
+      quotaBadge.setAttribute('aria-label', t('quota.ariaLoading'));
       return;
     }
     if (usage.is_pro) {
       quotaBadge.classList.remove('is-low');
       quotaBadge.classList.add('is-pro');
-      quotaText.textContent = 'Pro 已解锁 · 无限处理';
+      quotaText.textContent = t('quota.proUnlocked');
       quotaCta.hidden = true;
-      quotaBadge.setAttribute('aria-label', 'Pro 已解锁，查看 Pro 状态');
+      quotaBadge.setAttribute('aria-label', t('quota.ariaPro'));
       return;
     }
     const remaining = Math.max(0, Number(usage.remaining_today) || 0);
     quotaBadge.classList.remove('is-pro');
     quotaBadge.classList.toggle('is-low', remaining <= 0);
     quotaText.replaceChildren(
-      '今日免费剩余：',
+      t('quota.loading'),
       h('strong', { id: 'quotaRemaining' }, String(remaining)),
-      ' 张'
+      t('quota.unit')
     );
     quotaCta.hidden = false;
-    quotaBadge.setAttribute('aria-label', `今日免费剩余 ${remaining} 张，查看并升级 Pro`);
+    quotaBadge.setAttribute('aria-label', t('quota.ariaFree', { n: remaining }));
   }
 
   function renderDropMeta() {
     const mb = maxFileMb();
     const limit = batchLimit();
-    const tail = isPro() ? `最多 ${limit} 张` : `免费每次最多 ${limit} 张`;
-    dropMeta.textContent = `支持 JPG / PNG / WebP / AVIF / ICO / GIF / BMP / TIFF · 单张最大 ${mb}MB · ${tail}`;
+    const tail = t(isPro() ? 'drop.metaPro' : 'drop.metaFree', { limit });
+    dropMeta.textContent = t('drop.meta', { mb, tail });
     if (footerLimit) footerLimit.textContent = String(mb);
   }
 
@@ -1045,6 +1914,7 @@
     if (!data || typeof data !== 'object' || !data.features) return;
     state.health = data;
     renderFormatAvailability();
+    renderStats();
   }
 
   function renderFormatAvailability() {
@@ -1071,6 +1941,9 @@
     state.usage = data;
     renderQuota();
     renderDropMeta();
+    renderStats();
+    state.localStats = null;
+    render();
     if (!proModal.hidden) renderProModal();
   }
 
@@ -1117,7 +1990,7 @@
 
     if (state.apiSecretVisible) {
       apiSecret.hidden = false;
-      apiSecret.textContent = `新 API Key（只显示这一次，请立即保存）：${state.apiSecretVisible}`;
+      apiSecret.textContent = t('api.secret', { key: state.apiSecretVisible });
     } else {
       apiSecret.hidden = true;
       apiSecret.textContent = '';
@@ -1134,7 +2007,7 @@
     let data = null;
     try { data = await res.json(); } catch (_) { /* 非 JSON 响应 */ }
     if (!res.ok) {
-      const detail = data && typeof data.detail === 'string' ? data.detail : `操作失败（HTTP ${res.status}）`;
+      const detail = data && typeof data.detail === 'string' ? data.detail : t('api.msgFail', { status: res.status });
       throw new Error(detail);
     }
     return data;
@@ -1152,16 +2025,16 @@
       state.apiSecretVisible = data.api_key || '';
       if (data.api_key) await refreshUsage();
       else renderProModal();
-      setApiMsg(rotate ? '已轮换，旧 Key 立即失效' : '已生成 API Key', true);
+      setApiMsg(rotate ? t('api.msgRotated') : t('api.msgCreated'), true);
     } catch (err) {
-      setApiMsg((err && err.message) || '生成失败，请稍后重试');
+      setApiMsg((err && err.message) || t('api.msgErr'));
     } finally {
       setApiButtonsDisabled(false);
     }
   }
 
   async function revokeApiKey() {
-    if (!window.confirm('确定撤销当前 API Key 吗？撤销后使用该 Key 的脚本将无法继续调用。')) return;
+    if (!window.confirm(t('api.confirmRevoke'))) return;
     setApiMsg('');
     setApiButtonsDisabled(true);
     try {
@@ -1169,9 +2042,9 @@
       state.apiSecretVisible = '';
       await refreshUsage();
       renderProModal();
-      setApiMsg('已撤销 API Key', true);
+      setApiMsg(t('api.msgRevoked'), true);
     } catch (err) {
-      setApiMsg((err && err.message) || '撤销失败，请稍后重试');
+      setApiMsg((err && err.message) || t('api.msgRevokeErr'));
     } finally {
       setApiButtonsDisabled(false);
     }
@@ -1181,10 +2054,10 @@
     if (!state.apiSecretVisible) return;
     try {
       await navigator.clipboard.writeText(state.apiSecretVisible);
-      setApiMsg('已复制到剪贴板', true);
+      setApiMsg(t('api.msgCopied'), true);
     } catch (_) {
       // 剪贴板不可用（如非 HTTPS）时提示手动复制
-      setApiMsg('复制失败，请长按 / 选中上方明文手动复制');
+      setApiMsg(t('api.msgCopyFail'));
     }
   }
 
@@ -1192,26 +2065,26 @@
     const usage = state.usage;
     const pro = usage && usage.pro;
     if (isPro()) {
-      proTitle.textContent = 'Pro 已解锁';
-      proLead.textContent = '感谢支持，所有限制已解除。';
+      proTitle.textContent = t('pro.activeTitle');
+      proLead.textContent = t('pro.activeLead');
       proActive.hidden = false;
       proUpgrade.hidden = true;
 
-      const planLabel = (pro && pro.plan_label) || 'Pro';
+      const planLabel = (pro && pro.plan_label) || t('pro.planFallback');
       const limits = (usage && usage.limits) || {};
       const batch = limits.batch_files || DEFAULT_BATCH_PRO;
-      const pixels = limits.pro_max_pixels ? formatPixelLimit(limits.pro_max_pixels) : '1 亿像素';
+      const pixels = limits.pro_max_pixels
+        ? formatPixelLimit(limits.pro_max_pixels)
+        : t('pro.pixelFallback');
       const lines = [
-        h('p', {},
-          h('strong', { text: `${planLabel} 已生效` }),
-          `：无限张数 · 最高 ${pixels} · 一次最多 ${batch} 张`
-        ),
-        h('p', { text: '开发者 API 已启用：可生成 API Key 调用 /api/v1/compress。' }),
+        h('p', {}, t('pro.activePlan', { plan: planLabel, pixels, batch })),
+        h('p', { text: t('pro.activeApi') }),
+        h('p', { text: t('pro.activeTools') }),
       ];
       if (pro && pro.expires_at) {
-        lines.push(h('p', { text: `有效期至 ${formatDateTime(pro.expires_at)}，到期后自动回到免费额度，API Key 同步失效。` }));
+        lines.push(h('p', { text: t('pro.activeExpires', { date: formatDateTime(pro.expires_at) }) }));
       } else {
-        lines.push(h('p', { text: '永久有效，无需续费。' }));
+        lines.push(h('p', { text: t('pro.activeLifetime') }));
       }
       proActive.replaceChildren(...lines);
       renderApiSection();
@@ -1223,26 +2096,29 @@
     apiBox.hidden = true;
     const limit = usage ? usage.free_daily_limit : null;
     if (state.proModalReason === 'quota' && limit != null) {
-      proTitle.textContent = '今日免费额度已用完';
-      proLead.textContent = `每个 IP 每天可免费处理 ${limit} 张，今天的额度已经用完。升级 Pro 可立即解锁无限张数、更大像素与批量处理。`;
+      proTitle.textContent = t('pro.titleQuota');
+      proLead.textContent = t('pro.leadQuota', { limit });
+    } else if (state.proModalReason === 'tools') {
+      proTitle.textContent = t('pro.title');
+      proLead.textContent = t('pro.leadTools');
     } else {
-      proTitle.textContent = '升级 Pro，无限处理图片';
-      proLead.textContent = '解锁无限张数、更大像素与批量处理，原有隐私保护与图片质量全部保留。';
+      proTitle.textContent = t('pro.title');
+      proLead.textContent = t('pro.leadDefault');
     }
 
     const info = upgradeInfo();
-    proBenefits.replaceChildren(...info.benefits.map((text) => h('li', {},
+    proBenefits.replaceChildren(...info.benefitKeys.map((key) => h('li', {},
       h('span', { class: 'check', 'aria-hidden': 'true', text: '✓' }),
-      h('span', { text: String(text) })
+      h('span', { text: t(key) })
     )));
     priceMonthly.textContent = info.monthly_price;
     priceLifetime.textContent = info.lifetime_price;
-    monthlyDesc.textContent = `激活后 ${info.monthly_days} 天无限处理`;
+    monthlyDesc.textContent = t('price.monthly.desc', { days: info.monthly_days });
     payMonthly.href = info.paypal_link;
     payLifetime.href = info.paypal_lifetime_link;
 
-    const contact = info.contact ? `（${info.contact}）` : '';
-    proPayNote.textContent = `付款后请保留 PayPal 交易号，并联系站长${contact}获取激活码。激活码人工发放，一码一用，首次兑换后绑定当前网络 IP。`;
+    const contact = info.contact ? t('pro.contact', { contact: info.contact }) : '';
+    proPayNote.textContent = t('pro.payNote', { contact });
   }
 
   function syncBodyScroll() {
@@ -1277,12 +2153,12 @@
     if (activateBtn.disabled) return;
     const code = codeInput.value.trim();
     if (!code) {
-      setCodeMsg('请输入激活码');
+      setCodeMsg(t('code.msgEmpty'));
       codeInput.focus();
       return;
     }
     activateBtn.disabled = true;
-    activateBtn.textContent = '激活中…';
+    activateBtn.textContent = t('code.activating');
     setCodeMsg('');
     try {
       const res = await fetch('/activate', {
@@ -1295,7 +2171,7 @@
       if (!res.ok) {
         const detail = data && typeof data.detail === 'string'
           ? data.detail
-          : `激活失败（HTTP ${res.status}）`;
+          : t('code.msgFail', { status: res.status });
         setCodeMsg(detail);
         codeInput.focus();
         codeInput.select();
@@ -1309,15 +2185,15 @@
       codeInput.value = '';
       setCodeMsg('');
       closeProModal();
-      showToast(data && data.already_active ? 'Pro 已解锁，继续无限处理吧' : 'Pro 已解锁，感谢支持！');
+      showToast(data && data.already_active ? t('code.msgProAgain') : t('code.msgPro'));
       if (wasBlocked && state.items.some((it) => it.status === 'pending') && !state.running) {
         processAll();
       }
     } catch (err) {
-      setCodeMsg('网络异常，请检查网络后重试');
+      setCodeMsg(t('code.msgNet'));
     } finally {
       activateBtn.disabled = false;
-      activateBtn.textContent = '激活 Pro';
+      activateBtn.textContent = t('code.activate');
     }
   }
 
@@ -1329,18 +2205,16 @@
     let added = 0;
 
     for (const file of files) {
-      const label = file.name || '未命名文件';
+      const label = file.name || t('file.unnamed');
       const limit = batchLimit();
       if (state.items.length >= limit) {
-        rejected.push(isPro()
-          ? `最多一次处理 ${limit} 张，已忽略「${label}」等文件`
-          : `免费版一次最多处理 ${limit} 张，升级 Pro 可处理更多（已忽略「${label}」等文件）`);
+        rejected.push(t(isPro() ? 'file.batchPro' : 'file.batchFree', { limit, label }));
         break;
       }
       const typeOk = (file.type && file.type.startsWith('image/')) || ACCEPT_EXT.test(file.name || '');
-      if (!typeOk) { rejected.push(`「${label}」不是支持的图片格式`); continue; }
-      if (file.size === 0) { rejected.push(`「${label}」是空文件`); continue; }
-      if (file.size > maxFileBytes()) { rejected.push(`「${label}」超过 ${maxFileMb()}MB 上限`); continue; }
+      if (!typeOk) { rejected.push(t('file.notImage', { label })); continue; }
+      if (file.size === 0) { rejected.push(t('file.empty', { label })); continue; }
+      if (file.size > maxFileBytes()) { rejected.push(t('file.tooBig', { label, mb: maxFileMb() })); continue; }
       const dup = state.items.some((it) =>
         it.file.name === file.name && it.file.size === file.size && it.file.lastModified === file.lastModified);
       if (dup) continue;
@@ -1361,13 +2235,15 @@
         autoQuality: false,
         note: '',
         targetMet: null,
+        watermark: false,
+        background: false,
       });
       added++;
     }
 
     if (rejected.length) {
-      const more = rejected.length > 2 ? `（共 ${rejected.length} 项被忽略）` : '';
-      showToast(rejected.slice(0, 2).join('；') + more, 'warn');
+      const more = rejected.length > 2 ? t('file.rejectedMore', { n: rejected.length }) : '';
+      showToast(rejected.slice(0, 2).join(state.lang === 'en' ? '; ' : '；') + more, 'warn');
     }
     if (added) {
       invalidateResults();
@@ -1390,7 +2266,7 @@
       Object.assign(it, {
         status: 'pending', resultBlob: null, resultName: '', resultFormat: '',
         width: 0, height: 0, error: '', usedQuality: 0, autoQuality: false,
-        note: '', targetMet: null,
+        note: '', targetMet: null, watermark: false, background: false,
       });
     }
     state.lastRunKey = null;
@@ -1424,8 +2300,8 @@
     const n = state.items.length;
     dropZone.classList.toggle('compact', n > 0);
     dropTitle.replaceChildren(
-      document.createTextNode(n > 0 ? `已选 ${n} 张，继续拖拽或 ` : '拖拽图片到这里，或 '),
-      h('span', { class: 'link-like' }, '点击选择')
+      document.createTextNode(n > 0 ? t('file.dropTitleHas', { n }) : t('file.dropTitleEmpty')),
+      h('span', { class: 'link-like' }, t('file.dropLink'))
     );
   }
 
@@ -1435,7 +2311,7 @@
     if (!n) { fileList.replaceChildren(); return; }
 
     const total = state.items.reduce((sum, it) => sum + it.file.size, 0);
-    fileSummary.textContent = `已选 ${n} 张 · 共 ${formatSize(total)}`;
+    fileSummary.textContent = t('file.summary', { n, total: formatSize(total) });
     clearBtn.disabled = state.running;
 
     fileList.replaceChildren(...state.items.map((it) => h('div', { class: 'file-row' },
@@ -1447,8 +2323,8 @@
       h('button', {
         class: 'icon-btn',
         type: 'button',
-        title: '移除',
-        'aria-label': `移除 ${it.file.name}`,
+        title: t('file.remove'),
+        'aria-label': t('file.removeAria', { name: it.file.name }),
         disabled: state.running,
         onclick: () => removeItem(it.id),
       }, '×')
@@ -1456,9 +2332,14 @@
   }
 
   function resultMeta(item) {
-    if (item.status === 'error') return h('div', { class: 'result-error', text: item.error || '处理失败' });
+    if (item.status === 'error') {
+      return h('div', { class: 'result-error', text: item.error || t('file.failedDefault') });
+    }
     if (item.status === 'processing') {
-      return h('div', { class: 'result-meta' }, h('span', { class: 'spinner', 'aria-hidden': 'true' }), '处理中…');
+      return h('div', { class: 'result-meta' },
+        h('span', { class: 'spinner', 'aria-hidden': 'true' }),
+        t('file.processing')
+      );
     }
     if (item.status === 'done') {
       const before = item.file.size;
@@ -1466,7 +2347,7 @@
       const saved = Math.round((1 - after / before) * 100);
       let badge;
       if (saved > 0) badge = h('span', { class: 'badge badge-success', text: `-${saved}%` });
-      else if (saved < 0) badge = h('span', { class: 'badge badge-warn', title: '压缩后反而变大了，可尝试降低质量或换一种格式', text: `+${-saved}%` });
+      else if (saved < 0) badge = h('span', { class: 'badge badge-warn', title: t('file.wouldGrow'), text: `+${-saved}%` });
       else badge = h('span', { class: 'badge badge-neutral', text: '0%' });
 
       const meta = h('div', { class: 'result-meta' },
@@ -1474,14 +2355,16 @@
         badge,
         h('span', { class: 'tag', text: item.resultFormat }),
         item.width ? `${item.width}×${item.height}` : null,
-        item.autoQuality && item.usedQuality ? h('span', { class: 'badge badge-neutral', text: `自动质量 ${item.usedQuality}` }) : null
+        item.background ? h('span', { class: 'badge badge-neutral', text: t('file.note.auto') }) : null,
+        item.watermark ? h('span', { class: 'badge badge-neutral', text: t('file.note.watermark') }) : null,
+        item.autoQuality && item.usedQuality ? h('span', { class: 'badge badge-neutral', text: t('file.autoQuality', { q: item.usedQuality }) }) : null
       );
       if (item.note) {
         return h('div', {}, meta, h('div', { class: 'field-hint', text: item.note }));
       }
       return meta;
     }
-    return h('div', { class: 'result-meta', text: '等待处理' });
+    return h('div', { class: 'result-meta', text: t('file.waiting') });
   }
 
   function renderResults() {
@@ -1492,7 +2375,7 @@
       const isDone = it.status === 'done';
       const isError = it.status === 'error';
       let rightThumb;
-      if (isDone) rightThumb = h('img', { class: 'thumb-lg', src: it.resultUrl, alt: `压缩后：${it.resultName}`, loading: 'lazy' });
+      if (isDone) rightThumb = h('img', { class: 'thumb-lg', src: it.resultUrl, alt: t('file.downloadAlt', { name: it.resultName }), loading: 'lazy' });
       else if (it.status === 'processing') rightThumb = h('div', { class: 'thumb-lg thumb-placeholder' }, h('span', { class: 'spinner', 'aria-hidden': 'true' }));
       else if (isError) rightThumb = h('div', { class: 'thumb-lg thumb-placeholder', text: '!' });
       else rightThumb = h('div', { class: 'thumb-lg thumb-placeholder', text: '…' });
@@ -1500,17 +2383,17 @@
       const actions = [];
       if (isDone) {
         actions.push(h('button', {
-          class: 'btn btn-sm', type: 'button', text: '对比',
+          class: 'btn btn-sm', type: 'button', text: t('file.compare'),
           onclick: () => openCompare(it),
         }));
         actions.push(h('a', {
-          class: 'btn btn-sm btn-primary', href: it.resultUrl, download: it.resultName, text: '下载',
+          class: 'btn btn-sm btn-primary', href: it.resultUrl, download: it.resultName, text: t('file.download'),
         }));
       }
 
       return h('div', { class: 'result-row' + (isError ? ' is-error' : '') },
         h('div', { class: 'result-thumbs' },
-          h('img', { class: 'thumb-lg', src: it.originalUrl, alt: `原图：${it.file.name}`, loading: 'lazy' }),
+          h('img', { class: 'thumb-lg', src: it.originalUrl, alt: t('file.originalAlt', { name: it.file.name }), loading: 'lazy' }),
           h('span', { class: 'arrow', 'aria-hidden': 'true', text: '→' }),
           rightThumb
         ),
@@ -1531,8 +2414,8 @@
     const after = done.reduce((sum, it) => sum + it.resultBlob.size, 0);
     const savedPct = before ? Math.round((1 - after / before) * 100) : 0;
     summaryText.textContent = savedPct >= 0
-      ? `已完成 ${done.length} 张 · ${formatSize(before)} → ${formatSize(after)} · 节省 ${savedPct}%`
-      : `已完成 ${done.length} 张 · ${formatSize(before)} → ${formatSize(after)} · 增大了 ${-savedPct}%`;
+      ? t('summary.doneSaved', { n: done.length, before: formatSize(before), after: formatSize(after), pct: savedPct })
+      : t('summary.doneGrew', { n: done.length, before: formatSize(before), after: formatSize(after), pct: -savedPct });
     summaryBar.classList.toggle('is-warn', savedPct < 0);
     zipBtn.hidden = done.length < 2;
     summaryBar.hidden = false;
@@ -1549,29 +2432,30 @@
     targetKbInput.max = String(maxTargetKb());
     smartToggle.disabled = running;
     if (smart) {
-      qualityHint.textContent = '智能压缩已开启：将自动选择最优画质';
+      qualityHint.textContent = t('quality.hint.smart');
       smartHint.textContent = targetKbInput.value.trim()
-        ? '将二分查找不超过目标体积的最高质量；PNG 压不到目标时自动改用 WebP'
-        : '未填目标大小：自动选择画质上限（约 90）进行压缩';
+        ? t('smart.hintOnTarget')
+        : t('smart.hintOnNoTarget');
     } else if (isPng) {
-      qualityHint.textContent = 'PNG 为无损压缩，质量参数不生效';
-      smartHint.textContent = '开启后自动选择画质；填写目标大小则尽量压到该体积以内';
+      qualityHint.textContent = t('quality.hint.png');
+      smartHint.textContent = t('smart.hint');
     } else if (formatSelect.value === 'AUTO') {
-      qualityHint.textContent = '仅对 JPG / WebP / AVIF 生效；PNG 无损';
-      smartHint.textContent = '开启后自动选择画质；填写目标大小则尽量压到该体积以内';
+      qualityHint.textContent = t('quality.hint.auto');
+      smartHint.textContent = t('smart.hint');
     } else {
-      qualityHint.textContent = '数值越低体积越小，画质损失越多';
-      smartHint.textContent = '开启后自动选择画质；填写目标大小则尽量压到该体积以内';
+      qualityHint.textContent = t('quality.hint.fixed');
+      smartHint.textContent = t('smart.hint');
     }
   }
 
   function renderControls() {
     processBtn.disabled = state.running || state.items.length === 0;
-    processBtn.textContent = state.running ? '处理中…' : '开始压缩';
+    processBtn.textContent = state.running ? t('actions.processing') : t('actions.process');
     cancelBtn.hidden = !state.running;
     formatSelect.disabled = state.running;
     maxWidthInput.disabled = state.running;
     syncQualityUi();
+    syncProToolsUi();
 
     const key = JSON.stringify(currentOptions());
     const hasDone = state.items.some((it) => it.status === 'done');
@@ -1591,7 +2475,7 @@
   function updateProgress(done, total) {
     const pct = total ? Math.round((done / total) * 100) : 0;
     progressBar.style.width = pct + '%';
-    progressText.textContent = `正在处理 ${done} / ${total}…`;
+    progressText.textContent = t('progress.text', { done, total });
   }
 
   // ---------- 批量处理 ----------
@@ -1605,10 +2489,16 @@
       maxWidth = Number(maxWidthRaw);
       const widthLimit = maxWidthLimit();
       if (!Number.isInteger(maxWidth) || maxWidth < MAX_WIDTH_MIN || maxWidth > widthLimit) {
-        showToast(`最大宽度需为 ${MAX_WIDTH_MIN}–${widthLimit} 的整数，留空表示不缩放`, 'warn');
+        showToast(t('process.widthInvalid', { min: MAX_WIDTH_MIN, max: widthLimit }), 'warn');
         maxWidthInput.focus();
         return;
       }
+    }
+    const proTools = options.whiteBackground || !!options.watermark;
+
+    if (proTools && !isPro()) {
+      openProModal('tools');
+      return;
     }
 
     // 已知免费额度为 0：不发起注定 402 的请求，直接展示升级弹窗
@@ -1624,6 +2514,7 @@
       Object.assign(it, {
         status: 'pending', resultBlob: null, resultUrl: null, resultName: '', resultFormat: '',
         width: 0, height: 0, error: '', usedQuality: 0, autoQuality: false, note: '', targetMet: null,
+        watermark: false, background: false,
       });
     }
     state.running = true;
@@ -1667,6 +2558,14 @@
             if (options.targetKb) fd.append('target_kb', options.targetKb);
           }
           if (maxWidth != null) fd.append('max_width', String(maxWidth));
+          if (options.whiteBackground) fd.append('white_background', 'true');
+          if (options.watermark) {
+            fd.append('watermark_text', options.watermark);
+            fd.append('watermark_position', options.wmPosition);
+            fd.append('watermark_color', options.wmColor);
+            fd.append('watermark_opacity', options.wmOpacity);
+            fd.append('watermark_size', options.wmSize);
+          }
 
           const res = await fetch('/images/process', { method: 'POST', body: fd, signal });
           if (res.status === 402) {
@@ -1680,7 +2579,7 @@
             return;
           }
           if (!res.ok) {
-            let message = `处理失败（HTTP ${res.status}）`;
+            let message = t('file.failedHttp', { status: res.status });
             try {
               const data = await res.json();
               if (data && typeof data.detail === 'string') message = data.detail;
@@ -1716,11 +2615,29 @@
           item.height = Number(res.headers.get('X-Output-Height')) || 0;
           item.usedQuality = Number(res.headers.get('X-Quality')) || 0;
           item.autoQuality = res.headers.get('X-Auto-Quality') === '1';
-          item.note = decodeURIComponent(res.headers.get('X-Process-Note') || '');
+          const rawNote = res.headers.get('X-Process-Note') || '';
+          let decodedNote = rawNote;
+          try { decodedNote = rawNote ? decodeURIComponent(rawNote) : ''; } catch (_) { decodedNote = rawNote; }
+          item.note = decodedNote;
+          item.watermark = res.headers.get('X-Watermark') === '1';
+          item.background = res.headers.get('X-White-Background') === '1';
           const metHeader = res.headers.get('X-Target-Met');
           item.targetMet = metHeader === null ? null : metHeader === '1';
           item.status = 'done';
           finished = true;
+
+          // 本地先累加一份统计，批次结束后会以 /usage 返回的服务端统计为准
+          if (blob.size < item.file.size) {
+            const prev = state.localStats || { files: 0, saved_bytes: 0 };
+            const savedBytes = prev.saved_bytes + (item.file.size - blob.size);
+            const files = prev.files + 1;
+            state.localStats = {
+              files,
+              saved_bytes: savedBytes,
+              saved_percent: savedBytes > 0 ? Number((savedBytes / (savedBytes + blob.size) * 100).toFixed(1)) : 0,
+            };
+            renderStats();
+          }
         } catch (err) {
           if (err && err.name === 'AbortError') {
             item.status = 'pending';
@@ -1728,8 +2645,8 @@
           }
           item.status = 'error';
           item.error = (err && err.name === 'TypeError')
-            ? '网络异常，请检查网络后重试'
-            : ((err && err.message) || '处理失败，请稍后重试');
+            ? t('file.netError')
+            : ((err && err.message) || t('file.failedDefault'));
         } finally {
           if (finished) {
             done++;
@@ -1749,9 +2666,9 @@
     if (!quotaStopped) {
       if (!aborted && done === total) {
         const failed = state.items.filter((it) => it.status === 'error').length;
-        if (failed) showToast(`有 ${failed} 张处理失败，可查看原因后重试`, 'warn');
+        if (failed) showToast(t('process.failedSome', { n: failed }), 'warn');
       } else if (aborted && done > 0) {
-        showToast(`已取消，保留了已完成的 ${done} 张结果`, 'info');
+        showToast(t('process.cancelled', { n: done }), 'info');
       }
     }
     refreshUsage();
@@ -1922,7 +2839,7 @@
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 30000);
     } catch (err) {
-      showToast('打包失败：' + ((err && err.message) || '未知错误'), 'error');
+      showToast(t('process.zipFailed', { msg: (err && err.message) || t('process.zipUnknown') }), 'error');
     } finally {
       zipBtn.disabled = false;
     }
@@ -1985,6 +2902,41 @@
   smartToggle.addEventListener('change', renderControls);
   targetKbInput.addEventListener('input', renderControls);
 
+  // 主题 / 语言切换
+  themeToggle.addEventListener('click', () => {
+    applyTheme(state.theme === 'dark' ? 'light' : 'dark', true);
+  });
+  langToggle.addEventListener('click', () => {
+    applyLang(state.lang === 'en' ? 'zh' : 'en', true);
+  });
+
+  // Pro 电商工具：白底与水印
+  whiteBgToggle.addEventListener('change', renderControls);
+  wmTextInput.addEventListener('input', renderControls);
+  wmPosition.addEventListener('change', renderControls);
+  wmColor.addEventListener('change', renderControls);
+  [wmOpacity, wmSize].forEach((el) => {
+    el.addEventListener('input', () => {
+      syncProToolOutputs();
+      renderControls();
+    });
+  });
+  // 未解锁 Pro 时点击工具区控件直接弹出升级弹窗，而不是静默无响应
+  if (proTools) {
+    proTools.addEventListener('click', (e) => {
+      if (isPro()) return;
+      const target = e.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest('#proToolsUpgrade')) return; // 由下面的专用按钮监听处理
+      // 锁态下网格带 pointer-events:none，点击会穿透到 proTools 容器或锁定提示文案
+      if (whiteBgToggle) whiteBgToggle.checked = false;
+      openProModal('tools');
+    });
+  }
+  if (proToolsUpgrade) {
+    proToolsUpgrade.addEventListener('click', () => openProModal('tools'));
+  }
+
   createApiKeyBtn.addEventListener('click', () => createApiKey(false));
   rotateApiKeyBtn.addEventListener('click', () => createApiKey(true));
   revokeApiKeyBtn.addEventListener('click', revokeApiKey);
@@ -2041,9 +2993,13 @@
 
   // 初始化
   qualityValue.textContent = qualityRange.value;
+  applyTheme(savedTheme() || systemTheme(), false);
+  applyLang(savedLang() || 'zh', false);
+  syncProToolOutputs();
   render();
   renderQuota();
   renderDropMeta();
+  renderStats();
   refreshUsage();
   refreshHealth();
 })();

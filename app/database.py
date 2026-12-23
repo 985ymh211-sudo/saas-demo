@@ -84,6 +84,17 @@ api_keys = Table(
     Column("last_used_at", DateTime, nullable=True),
 )
 
+# 按 IP 的累计压缩统计（只存字节数与张数，不保存任何图片内容）
+compression_stats = Table(
+    "compression_stats",
+    metadata,
+    Column("ip", String(64), primary_key=True),
+    Column("files", Integer, nullable=False, default=0),  # 累计成功处理张数
+    Column("original_bytes", Integer, nullable=False, default=0),  # 累计原始字节
+    Column("output_bytes", Integer, nullable=False, default=0),  # 累计输出字节
+    Column("updated_at", DateTime, nullable=True),
+)
+
 if _is_sqlite:
 
     @event.listens_for(engine, "connect")

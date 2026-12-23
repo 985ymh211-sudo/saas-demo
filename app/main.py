@@ -62,7 +62,7 @@ app = FastAPI(
         f"免费用户每个 IP 每天可处理 {settings.FREE_DAILY_LIMIT} 张；"
         "输入激活码解锁 Pro 后不限张数、支持更大像素与批量处理。"
     ),
-    version="1.2.0",
+    version="1.3.0",
     lifespan=lifespan,
 )
 
@@ -91,7 +91,7 @@ async def security_headers(request: Request, call_next):
     summary="健康检查与能力探测",
     description=(
         "返回服务状态，以及当前环境真实可用的能力：AVIF 是否可编码（处理内置测试图探测）、"
-        "输入 / 输出格式列表、智能压缩与 Pro API 是否开启等，前端据此隐藏不可用选项。"
+        "输入 / 输出格式列表、智能压缩、Pro API、水印与压缩统计是否开启等，前端据此隐藏不可用选项。"
     ),
 )
 def health():
@@ -104,6 +104,8 @@ def health():
             "smart_quality": True,
             "pro_api": True,
             "ico": "ICO" in supported_input_labels(),
+            "watermark": True,
+            "stats": settings.STATS_ENABLED,
         },
         "input_formats": supported_input_labels(),
         "output_formats": sorted(SUPPORTED_FORMATS if avif else SUPPORTED_FORMATS - {"AVIF"}),

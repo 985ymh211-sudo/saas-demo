@@ -142,6 +142,21 @@ class Settings:
         "INPUT_FORMATS", "JPEG,MPO,PNG,WEBP,AVIF,GIF,BMP,TIFF,ICO"
     )
 
+    # ---- 水印 / 白底图（Pro 增值能力）----
+    # 允许的最大文字水印长度（字符）
+    WATERMARK_TEXT_MAX: int = _int_env("WATERMARK_TEXT_MAX", 40, minimum=1, maximum=200)
+    # 水印透明度下限（百分比）；越高越不透明
+    WATERMARK_OPACITY_MIN: int = _int_env("WATERMARK_OPACITY_MIN", 10, minimum=1, maximum=100)
+    # 水印字号相对图片短边的比例下限 / 上限（百分比）
+    WATERMARK_SIZE_MIN: int = _int_env("WATERMARK_SIZE_MIN", 2, minimum=1, maximum=50)
+    WATERMARK_SIZE_MAX: int = _int_env("WATERMARK_SIZE_MAX", 20, minimum=1, maximum=80)
+    # 水印字体文件（TTF/TTC/OTF）。留空时自动探测系统中文字体；都没有时回退 Pillow 内置字体
+    WATERMARK_FONT: str = _str_env("WATERMARK_FONT", "")
+
+    # ---- 压缩统计（「累计省了多少 MB」）----
+    # 是否启用服务端统计（统计接口不可用时前端仍会降级为浏览器本地累计）
+    STATS_ENABLED: bool = os.getenv("STATS_ENABLED", "1").strip().lower() not in ("0", "false", "no", "off")
+
     # ---- Pro 定价与收款 ----
     PRO_MONTHLY_PRICE: str = _str_env("PRO_MONTHLY_PRICE", "$4.99")
     PRO_LIFETIME_PRICE: str = _str_env("PRO_LIFETIME_PRICE", "$29")

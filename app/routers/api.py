@@ -34,12 +34,15 @@ from ..database import hit_rate_limit
 from ..image_processor import (
     MIME,
     SUPPORTED_FORMATS,
+    WATERMARK_COLORS,
+    WATERMARK_POSITIONS,
     ImageProcessError,
     ImageTooLargeError,
     InvalidImageError,
     ProcessResult,
     UnsupportedImageError,
     UnsupportedTargetFormatError,
+    WatermarkOptions,
     process_image,
 )
 from ..ratelimit import client_ip
@@ -68,6 +71,14 @@ class CompressRequest(BaseModel):
     max_width: int | None = Field(
         None, ge=16, le=settings.MAX_WIDTH_LIMIT, description="等比缩小到该宽度（不放大）"
     )
+    white_background: bool = Field(False, description="垫白底（电商主图；透明图合成白底）")
+    watermark_text: str = Field("", description="文字水印内容（留空不添加）")
+    watermark_position: str = Field(
+        "bottom-right", description="水印位置 top-left / top-right / bottom-left / bottom-right / center"
+    )
+    watermark_opacity: int = Field(50, ge=1, le=100, description="水印不透明度 1-100")
+    watermark_size: int = Field(6, ge=1, le=100, description="水印字号占图片短边百分比")
+    watermark_color: str = Field("white", description="水印颜色 white / black")
     response_format: str = Field(
         "json", description="json=返回 base64 与元数据；binary=直接返回图片二进制"
     )
@@ -135,6 +146,8 @@ def _run_api_processing(
     max_width: int | None,
     quality_mode: str,
     target_kb: int | None,
+    watermark: WatermarkOptions | None = None,
+    white_background: bool = False,
 ) -> ProcessResult:
     if not _api_slots.acquire(timeout=_API_JOB_TIMEOUT_SECONDS):
         raise HTTPException(
@@ -150,9 +163,57 @@ def _run_api_processing(
             max_pixels=settings.PRO_MAX_PIXELS,
             quality_mode=quality_mode,
             target_kb=target_kb,
+            watermark=watermark,
+            white_background=white_background,
         )
     finally:
         _api_slots.release()
+
+
+def _build_watermark(
+    text: str,
+    position: str,
+    opacity: int,
+    size: int,
+    color: str,
+) -> WatermarkOptions | None:
+    """校验并构造水印参数；text 为空返回 None。参数不合法时抛 400。"""
+    wm_text = (text or "").strip()
+    if not wm_text:
+        return None
+    if len(wm_text) > settings.WATERMARK_TEXT_MAX:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"水印文字不能超过 {settings.WATERMARK_TEXT_MAX} 个字符",
+        )
+    pos = (position or "bottom-right").strip().lower()
+    if pos not in WATERMARK_POSITIONS:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="水印位置只能是 top-left / top-right / bottom-left / bottom-right / center",
+        )
+    color_key = (color or "white").strip().lower()
+    if color_key not in WATERMARK_COLORS:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="水印颜色只能是 white 或 black",
+        )
+    opacity_min = max(1, min(100, settings.WATERMARK_OPACITY_MIN))
+    if not opacity_min <= opacity <= 100:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"水印透明度必须在 {opacity_min}-100 之间",
+        )
+    size_min = max(1, min(50, settings.WATERMARK_SIZE_MIN))
+    size_max = max(size_min, min(80, settings.WATERMARK_SIZE_MAX))
+    if not size_min <= size <= size_max:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"水印字号必须在 {size_min}-{size_max} 之间（占图片短边百分比）",
+        )
+    return WatermarkOptions(
+        text=wm_text, position=pos, opacity=opacity, size=size, color=color_key
+    )
 
 
 def _decode_base64_image(raw: str) -> bytes:
@@ -269,6 +330,8 @@ def delete_api_key(request: Request):
         "两种提交方式：\n"
         "1) `application/json`：`{\"image\": \"<base64>\", \"target_format\": \"WEBP\", \"quality_mode\": \"auto\", \"target_kb\": 120}`\n"
         "2) `multipart/form-data`：`file` 字段上传图片，其余选项同网页端表单。\n\n"
+        "Pro 增值能力：`white_background=true` 垫白底；`watermark_text` / `watermark_position` / "
+        "`watermark_opacity` / `watermark_size` / `watermark_color` 添加文字水印。\n\n"
         "默认返回 JSON（含 base64 图片、实际格式、质量与体积）；传 `response_format=binary` 可直接拿到图片二进制。\n\n"
         "鉴权：`Authorization: Bearer <API Key>` 或 `X-API-Key: <API Key>`。"
     ),
@@ -288,6 +351,8 @@ async def api_compress(request: Request, ip: str = Depends(_require_api_key)):
     content_type = (request.headers.get("content-type") or "").lower()
     download_name: str | None = None
     response_format = "json"
+    white_background = False
+    watermark: WatermarkOptions | None = None
 
     try:
         if content_type.startswith("application/json"):
@@ -306,6 +371,14 @@ async def api_compress(request: Request, ip: str = Depends(_require_api_key)):
             quality = payload.quality
             max_width = payload.max_width
             target_kb = payload.target_kb
+            white_background = payload.white_background
+            watermark = _build_watermark(
+                payload.watermark_text,
+                payload.watermark_position,
+                payload.watermark_opacity,
+                payload.watermark_size,
+                payload.watermark_color,
+            )
             response_format = payload.response_format.strip().lower() or "json"
         else:
             # multipart：交给表单解析，模型校验由下方手工完成
@@ -327,6 +400,20 @@ async def api_compress(request: Request, ip: str = Depends(_require_api_key)):
             if not 1 <= quality <= 100:
                 raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="quality 必须在 1-100 之间")
             fmt, mode = _validate_common(target_format, quality_mode, target_kb, max_width)
+            wb_raw = str(form.get("white_background") or "").strip().lower()
+            white_background = wb_raw in ("1", "true", "yes", "on")
+            try:
+                wm_opacity = int(form.get("watermark_opacity") or 50)
+                wm_size = int(form.get("watermark_size") or 6)
+            except (TypeError, ValueError):
+                raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="水印数值参数格式不正确") from None
+            watermark = _build_watermark(
+                str(form.get("watermark_text") or ""),
+                str(form.get("watermark_position") or "bottom-right"),
+                wm_opacity,
+                wm_size,
+                str(form.get("watermark_color") or "white"),
+            )
             response_format = str(form.get("response_format") or "json").strip().lower() or "json"
             filename = getattr(upload, "filename", None)
             if filename:
@@ -343,7 +430,15 @@ async def api_compress(request: Request, ip: str = Depends(_require_api_key)):
 
         try:
             result = await run_in_threadpool(
-                _run_api_processing, data, fmt, quality, max_width, mode, target_kb
+                _run_api_processing,
+                data,
+                fmt,
+                quality,
+                max_width,
+                mode,
+                target_kb,
+                watermark,
+                white_background,
             )
         except ImageProcessError as exc:
             raise _error_to_http(exc) from None
@@ -363,6 +458,8 @@ async def api_compress(request: Request, ip: str = Depends(_require_api_key)):
         "X-Output-Size": str(len(result.data)),
         "X-Quality": str(result.quality),
         "X-Auto-Quality": "1" if result.auto_quality else "0",
+        "X-Watermark": "1" if result.watermark else "0",
+        "X-White-Background": "1" if result.background else "0",
     }
     if result.target_met is not None:
         headers["X-Target-Met"] = "1" if result.target_met else "0"
@@ -381,6 +478,8 @@ async def api_compress(request: Request, ip: str = Depends(_require_api_key)):
         "auto_quality": result.auto_quality,
         "target_met": result.target_met,
         "note": result.note,
+        "watermark": result.watermark,
+        "white_background": result.background,
         "original_size": len(data),
         "output_size": len(result.data),
         "data": base64.b64encode(result.data).decode("ascii"),

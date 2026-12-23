@@ -18,3 +18,6 @@ __pycache__/
 
 # 内网穿透工具（本地工具，不进仓库）
 cloudflared.exe
+
+# 临时 / 冒烟测试产物
+.tmp_*
