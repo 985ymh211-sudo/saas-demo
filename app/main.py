@@ -37,9 +37,9 @@ _CONTENT_SECURITY_POLICY = (
 _DOCS_CSP = (
     "default-src 'self'; "
     "img-src 'self' data: https://fastapi.tiangolo.com https://cdn.jsdelivr.net; "
-    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; "
     "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
-    "font-src 'self' data: https://cdn.jsdelivr.net; "
+    "font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; "
     "connect-src 'self'; "
     "frame-ancestors 'none'"
 )
