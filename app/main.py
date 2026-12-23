@@ -13,7 +13,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from .routers import auth, billing, subscriptions, tenants
+from .routers import auth, billing, images, subscriptions, tenants
 from .seed import init_db
 
 # 前端静态资源目录（static/index.html 是网站首页）
@@ -37,6 +37,7 @@ app.include_router(auth.router)
 app.include_router(tenants.router)
 app.include_router(subscriptions.router)
 app.include_router(billing.router)
+app.include_router(images.router)
 
 
 @app.get("/health")

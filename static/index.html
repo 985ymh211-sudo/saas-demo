@@ -3,362 +3,132 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SaaS 订阅制演示</title>
+<title>图片压缩工具</title>
 
-<!-- daisyUI 5 + Tailwind 浏览器版（零构建，unpkg 源） -->
 <link href="https://unpkg.com/daisyui@5/daisyui.css" rel="stylesheet" type="text/css" />
 <script src="https://unpkg.com/@tailwindcss/browser@4/dist/index.global.js"></script>
-<!-- Alpine.js（轻量交互，cdnjs 源） -->
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/alpinejs/3.14.9/cdn.min.js"></script>
 
 <style>
-  /* Alpine 初始化前隐藏 x-show 元素，避免闪烁 */
   [x-cloak] { display: none !important; }
-  .hidden { display: none !important; }
-  /* 步骤圆标 */
-  .step {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 22px; height: 22px; border-radius: 50%;
-    background: #ede9fe; color: #6d28d9;
-    font-size: 12px; font-weight: 600; margin-right: 8px;
-  }
   .hint { font-size: 13px; color: #6b7280; }
-  /* 提示条 */
-  .toast { display: none; padding: 10px 14px; border-radius: 0.75rem; font-size: 13px; margin-bottom: 12px; }
-  .toast.ok  { display: block; background: #ecfdf5; color: #065f46; border: 1px solid #10b981; }
-  .toast.err { display: block; background: #fef2f2; color: #b91c1c; border: 1px solid #ef4444; }
-  /* 租户标签 */
-  .tenant-chip {
-    display: inline-flex; align-items: center; padding: 4px 14px;
-    border-radius: 9999px; border: 1px solid #d1d5db;
-    cursor: pointer; font-size: 13px; background: #fff;
-  }
-  .tenant-chip.active { background: #7c3aed; color: #fff; border-color: #7c3aed; }
-  /* 配额进度条 */
-  .usage-bar { height: 10px; background: #e5e7eb; border-radius: 9999px; overflow: hidden; margin: 8px 0; }
-  .usage-bar .fill { height: 100%; background: #16a34a; border-radius: 9999px; transition: width .3s; }
-  .usage-bar .fill.warn { background: #d97706; }
+  #dropZone.dragover { border-color: #7c3aed; background: #f5f3ff; }
 </style>
 </head>
 <body class="bg-base-200 text-base-content min-h-screen">
 
 <header class="navbar bg-base-100 border-b border-base-300 px-6">
   <div class="flex-1">
-    <span class="text-lg font-semibold text-primary">SaaS 订阅制演示</span>
+    <span class="text-lg font-semibold text-primary">图片压缩工具</span>
   </div>
-  <div class="flex-none" id="userArea"></div>
 </header>
 
-<main class="max-w-4xl mx-auto p-4 flex flex-col gap-4">
+<main class="max-w-3xl mx-auto p-4 flex flex-col gap-4">
 
-  <!-- 未登录 -->
-  <section class="card bg-base-100 border border-base-300 shadow-sm" id="authView" x-data="{ tab: 'login' }">
-    <div class="tabs tabs-box mb-4">
-      <button class="tab" :class="tab==='login' && 'tab-active'" @click="tab='login'">登录</button>
-      <button class="tab" :class="tab==='register' && 'tab-active'" @click="tab='register'">注册</button>
-    </div>
-    <div class="toast" id="authToast"></div>
+  <section class="card bg-base-100 border border-base-300 shadow-sm">
+    <h2 class="card-title mb-1">压缩 / 转换图片</h2>
+    <p class="hint mb-4">拖拽图片到这里，或点击选择。支持 JPG / PNG / WebP，可多张批量处理。</p>
 
-    <!-- 登录 -->
-    <div x-show="tab==='login'" x-cloak>
-      <label class="label py-1"><span class="label-text">邮箱</span></label>
-      <input class="input input-bordered w-full" id="loginEmail" type="text" placeholder="demo@example.com">
-      <label class="label py-1"><span class="label-text">密码</span></label>
-      <input class="input input-bordered w-full" id="loginPassword" type="password" placeholder="至少 6 位">
-      <div class="flex justify-end mt-1">
-        <a class="link link-primary text-sm" @click="tab='forgot'">忘记密码？</a>
-      </div>
-      <button class="btn btn-primary mt-3" onclick="doLogin()">登录</button>
+    <!-- 拖拽上传区 -->
+    <div id="dropZone" class="border-2 border-dashed border-base-300 rounded-box p-10 text-center cursor-pointer hover:border-primary transition">
+      <p id="dropHint" class="text-base-content/60">拖拽图片到这里，或 <span class="text-primary font-medium">点击选择</span></p>
+      <input type="file" id="fileInput" accept="image/*" multiple class="hidden">
     </div>
 
-    <!-- 注册 -->
-    <div x-show="tab==='register'" x-cloak>
-      <label class="label py-1"><span class="label-text">邮箱</span></label>
-      <div class="flex gap-2">
-        <input class="input input-bordered w-full" id="regEmail" type="text" placeholder="your@example.com">
-        <button class="btn btn-outline btn-primary whitespace-nowrap" onclick="sendCode('register')">发送验证码</button>
+    <!-- 选项 -->
+    <div class="flex gap-4 items-center flex-wrap mt-5">
+      <select id="imgFormat" class="select select-bordered">
+        <option value="WEBP">WebP（推荐）</option>
+        <option value="JPEG">JPEG</option>
+        <option value="PNG">PNG（无损）</option>
+      </select>
+      <div class="flex items-center gap-2">
+        <span class="text-sm">质量</span>
+        <input type="range" id="imgQuality" min="1" max="100" value="80" class="range range-primary w-40">
+        <span class="text-sm font-medium" id="qualityLabel">80</span>
       </div>
-      <label class="label py-1"><span class="label-text">验证码</span></label>
-      <input class="input input-bordered w-full" id="regCode" type="text" placeholder="6 位验证码">
-      <label class="label py-1"><span class="label-text">密码</span></label>
-      <input class="input input-bordered w-full" id="regPassword" type="password" placeholder="至少 6 位">
-      <button class="btn btn-primary mt-3" onclick="doRegister()">注册</button>
+      <button class="btn btn-primary" onclick="processAll()">开始处理</button>
     </div>
 
-    <!-- 找回密码 -->
-    <div x-show="tab==='forgot'" x-cloak>
-      <label class="label py-1"><span class="label-text">邮箱</span></label>
-      <div class="flex gap-2">
-        <input class="input input-bordered w-full" id="forgotEmail" type="text" placeholder="your@example.com">
-        <button class="btn btn-outline btn-primary whitespace-nowrap" onclick="sendCode('reset_password')">发送验证码</button>
-      </div>
-      <label class="label py-1"><span class="label-text">验证码</span></label>
-      <input class="input input-bordered w-full" id="forgotCode" type="text" placeholder="6 位验证码">
-      <label class="label py-1"><span class="label-text">新密码</span></label>
-      <input class="input input-bordered w-full" id="forgotPassword" type="password" placeholder="至少 6 位">
-      <button class="btn btn-primary mt-3" onclick="doResetPassword()">重置密码</button>
-      <div class="flex justify-end mt-1">
-        <a class="link link-primary text-sm" @click="tab='login'">返回登录</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 已登录 -->
-  <section id="appView" class="hidden flex flex-col gap-4">
-
-    <section class="card bg-base-100 border border-base-300 shadow-sm">
-      <h2 class="card-title mb-3"><span class="step">1</span>选择或创建租户（组织）</h2>
-      <div id="tenantList" class="flex gap-2 flex-wrap mb-3"></div>
-      <div class="flex gap-3 flex-wrap items-end">
-        <div class="flex-1 min-w-[180px]">
-          <label class="label py-1"><span class="label-text">公司名</span></label>
-          <input class="input input-bordered w-full" id="tenantName" placeholder="我的公司">
-        </div>
-        <div class="flex-1 min-w-[180px]">
-          <label class="label py-1"><span class="label-text">唯一标识 slug</span></label>
-          <input class="input input-bordered w-full" id="tenantSlug" placeholder="myco">
-        </div>
-        <button class="btn btn-primary" onclick="createTenant()">创建租户</button>
-      </div>
-    </section>
-
-    <section class="card bg-base-100 border border-base-300 shadow-sm">
-      <h2 class="card-title mb-3"><span class="step">2</span>当前套餐与配额</h2>
-      <div id="usageInfo" class="hint">尚未订阅任何套餐</div>
-      <div class="usage-bar hidden" id="usageBar"><div class="fill" id="usageFill"></div></div>
-    </section>
-
-    <section class="card bg-base-100 border border-base-300 shadow-sm">
-      <h2 class="card-title mb-3"><span class="step">3</span>订阅套餐</h2>
-      <div class="flex gap-3 flex-wrap" id="planCards"></div>
-      <div class="mt-4 flex items-center gap-3">
-        <button class="btn btn-primary" id="subscribeBtn" onclick="subscribe()">订阅所选套餐</button>
-        <span class="hint">支付为模拟，点击后自动"支付成功"并回调发额</span>
-      </div>
-    </section>
-
-    <section class="card bg-base-100 border border-base-300 shadow-sm">
-      <h2 class="card-title mb-3"><span class="step">4</span>使用服务（消耗配额）</h2>
-      <p class="hint">每次点击模拟"调用一次核心功能"，消耗 1 个配额。免费版仅 3 次，耗尽后会被服务端拒绝（403）。</p>
-      <button class="btn btn-primary" id="consumeBtn" onclick="consume()" disabled>调用一次服务</button>
-      <div class="toast" id="appToast" style="margin-top:12px;"></div>
-    </section>
+    <!-- 结果列表 -->
+    <div id="resultList" class="mt-4 flex flex-col gap-2"></div>
   </section>
 
 </main>
 
 <script>
-  const state = { token: localStorage.getItem('token') || '', email: localStorage.getItem('email') || '', tenants: [], tenantId: null, plan: 'free' };
+  let selectedFiles = [];
+  const dropZone = document.getElementById('dropZone');
+  const fileInput = document.getElementById('fileInput');
 
-  function log(msg) {
-    console.log('[SaaS]', msg);
-  }
+  dropZone.addEventListener('click', () => fileInput.click());
+  dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+  dropZone.addEventListener('drop', (e) => { e.preventDefault(); dropZone.classList.remove('dragover'); addFiles(e.dataTransfer.files); });
+  fileInput.addEventListener('change', () => addFiles(fileInput.files));
 
-  function showToast(id, text, ok) {
-    const el = document.getElementById(id);
-    el.textContent = text;
-    el.className = 'toast ' + (ok ? 'ok' : 'err');
-  }
-  function clearToast(id) { const el = document.getElementById(id); el.className = 'toast'; }
+  document.getElementById('imgQuality').addEventListener('input', (e) => {
+    document.getElementById('qualityLabel').textContent = e.target.value;
+  });
 
-  async function api(path, { method = 'GET', body = null } = {}) {
-    const headers = {};
-    if (body) headers['Content-Type'] = 'application/json';
-    if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
-    const res = await fetch(path, {
-      method, headers, body: body ? JSON.stringify(body) : undefined
-    });
-    const text = await res.text();
-    let data; try { data = JSON.parse(text); } catch (e) { data = text; }
-    if (!res.ok) {
-      const detail = (data && data.detail) ? data.detail : (typeof data === 'string' ? data : '请求失败');
-      throw new Error(detail);
+  function addFiles(fileList) {
+    for (const f of fileList) {
+      if (f.type && f.type.startsWith('image/')) selectedFiles.push(f);
     }
-    return data;
+    document.getElementById('dropHint').innerHTML = selectedFiles.length
+      ? '已选 <b>' + selectedFiles.length + '</b> 张图片，继续拖拽或点击可添加'
+      : '拖拽图片到这里，或 <span class="text-primary font-medium">点击选择</span>';
   }
 
-  async function sendCode(purpose) {
-    clearToast('authToast');
-    const email = (purpose === 'register'
-      ? document.getElementById('regEmail')
-      : document.getElementById('forgotEmail')).value.trim();
-    if (!email) { showToast('authToast', '请先填写邮箱', false); return; }
-    try {
-      const r = await api('/auth/send-code', { method: 'POST', body: { email, purpose } });
-      if (r.dev_code) {
-        showToast('authToast', '验证码（开发模式）：' + r.dev_code, true);
-      } else {
-        showToast('authToast', '验证码已发送，请查收邮件', true);
+  function formatSize(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / 1048576).toFixed(2) + ' MB';
+  }
+
+  async function processAll() {
+    if (!selectedFiles.length) return;
+    const format = document.getElementById('imgFormat').value;
+    const quality = document.getElementById('imgQuality').value;
+    const list = document.getElementById('resultList');
+    list.innerHTML = '';
+
+    for (const file of selectedFiles) {
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-3 p-3 border border-base-300 rounded-box';
+      row.innerHTML = '<div class="flex items-center gap-3">' +
+        '<img src="' + URL.createObjectURL(file) + '" class="w-16 h-16 object-contain border rounded bg-white">' +
+        '<span class="text-sm">' + formatSize(file.size) + '</span>' +
+        '<span class="text-sm opacity-50">处理中…</span></div>';
+      list.appendChild(row);
+
+      try {
+        const fd = new FormData();
+        fd.append('file', file);
+        fd.append('target_format', format);
+        fd.append('quality', quality);
+        const res = await fetch('/images/process', { method: 'POST', body: fd });
+        if (!res.ok) {
+          const d = await res.json().catch(() => ({}));
+          throw new Error(d.detail || '处理失败');
+        }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const pct = (blob.size / file.size * 100).toFixed(0);
+        row.innerHTML = '<div class="flex items-center gap-3 flex-wrap">' +
+          '<img src="' + URL.createObjectURL(file) + '" class="w-16 h-16 object-contain border rounded bg-white">' +
+          '<span class="text-sm">' + formatSize(file.size) + '</span>' +
+          '<span class="opacity-40">→</span>' +
+          '<img src="' + url + '" class="w-16 h-16 object-contain border rounded bg-white">' +
+          '<span class="text-sm">' + formatSize(blob.size) + '</span>' +
+          '<span class="badge badge-success badge-sm">- ' + (100 - pct) + '%</span>' +
+          '<a class="btn btn-sm btn-primary" href="' + url + '" download="' + file.name.replace(/\.[^.]+$/, '') + '.' + format.toLowerCase() + '">下载</a>' +
+        '</div>';
+      } catch (e) {
+        row.innerHTML = '<div class="text-error text-sm">' + file.name + '：' + e.message + '</div>';
       }
-    } catch (e) { showToast('authToast', e.message, false); }
-  }
-
-  async function doRegister() {
-    clearToast('authToast');
-    const email = document.getElementById('regEmail').value.trim();
-    const password = document.getElementById('regPassword').value;
-    const code = document.getElementById('regCode').value.trim();
-    try {
-      const u = await api('/auth/register', { method: 'POST', body: { email, password, code } });
-      showToast('authToast', '注册成功：' + u.email + '，请切换到登录', true);
-      document.getElementById('loginEmail').value = email;
-    } catch (e) { showToast('authToast', e.message, false); }
-  }
-
-  async function doResetPassword() {
-    clearToast('authToast');
-    const email = document.getElementById('forgotEmail').value.trim();
-    const code = document.getElementById('forgotCode').value.trim();
-    const password = document.getElementById('forgotPassword').value;
-    try {
-      await api('/auth/reset-password', { method: 'POST', body: { email, code, new_password: password } });
-      showToast('authToast', '密码已重置，请切换到登录', true);
-      document.getElementById('loginEmail').value = email;
-    } catch (e) { showToast('authToast', e.message, false); }
-  }
-
-  async function doLogin() {
-    clearToast('authToast');
-    const email = document.getElementById('loginEmail').value.trim();
-    const password = document.getElementById('loginPassword').value;
-    try {
-      const t = await api('/auth/login', { method: 'POST', body: { email, password } });
-      state.token = t.access_token; state.email = email;
-      localStorage.setItem('token', state.token); localStorage.setItem('email', email);
-      log('登录成功，JWT 已保存');
-      await enterApp();
-    } catch (e) { showToast('authToast', e.message, false); }
-  }
-
-  function logout() {
-    state.token = ''; state.email = ''; state.tenants = []; state.tenantId = null;
-    localStorage.removeItem('token'); localStorage.removeItem('email');
-    document.getElementById('authView').classList.remove('hidden');
-    document.getElementById('appView').classList.add('hidden');
-    document.getElementById('userArea').innerHTML = '';
-  }
-
-  async function enterApp() {
-    try {
-      const me = await api('/auth/me');
-      document.getElementById('userArea').innerHTML =
-        '<span class="text-sm opacity-70">' + me.email + '</span><button class="btn btn-ghost btn-sm" onclick="logout()">退出</button>';
-      document.getElementById('authView').classList.add('hidden');
-      document.getElementById('appView').classList.remove('hidden');
-      await loadTenants();
-    } catch (e) {
-      logout();
     }
   }
-
-  async function loadTenants() {
-    state.tenants = await api('/tenants');
-    const list = document.getElementById('tenantList');
-    if (state.tenants.length === 0) {
-      list.innerHTML = '<span class="hint">还没有租户，先在下方创建一个</span>';
-      state.tenantId = null;
-    } else {
-      list.innerHTML = '';
-      state.tenants.forEach(t => {
-        const c = document.createElement('div');
-        c.className = 'tenant-chip';
-        c.textContent = t.name + '（' + t.role + '）';
-        c.onclick = () => selectTenant(t.id);
-        list.appendChild(c);
-      });
-      selectTenant(state.tenants[0].id);
-    }
-  }
-
-  function selectTenant(id) {
-    state.tenantId = id;
-    document.querySelectorAll('.tenant-chip').forEach((c, i) => c.classList.toggle('active', state.tenants[i].id === id));
-    refreshUsage();
-  }
-
-  async function createTenant() {
-    const name = document.getElementById('tenantName').value.trim();
-    const slug = document.getElementById('tenantSlug').value.trim();
-    if (!name || !slug) { showToast('appToast', '请填写公司名和 slug', false); return; }
-    try {
-      const t = await api('/tenants', { method: 'POST', body: { name, slug } });
-      document.getElementById('tenantName').value = ''; document.getElementById('tenantSlug').value = '';
-      await loadTenants();
-    } catch (e) { showToast('appToast', e.message, false); }
-  }
-
-  async function refreshUsage() {
-    if (!state.tenantId) return;
-    const info = document.getElementById('usageInfo');
-    const bar = document.getElementById('usageBar');
-    const fill = document.getElementById('usageFill');
-    const btn = document.getElementById('consumeBtn');
-    try {
-      const u = await api('/billing/usage?tenant_id=' + state.tenantId);
-      const remain = u.remaining;
-      info.innerHTML = '套餐：<b>' + u.plan_code + '</b>　已用 ' + u.used_count + ' / ' + u.limit_count + '　剩余 <b>' + remain + '</b>';
-      bar.classList.remove('hidden');
-      const pct = u.limit_count > 0 ? (u.used_count / u.limit_count * 100) : 0;
-      fill.style.width = pct + '%';
-      fill.className = 'fill' + (remain <= 0 ? ' warn' : '');
-      btn.disabled = remain <= 0;
-    } catch (e) {
-      if (e.message.indexOf('尚未开通') >= 0 || e.message.indexOf('404') >= 0) {
-        info.innerHTML = '尚未订阅任何套餐，请到第 3 步订阅';
-      } else {
-        info.innerHTML = e.message;
-      }
-      bar.classList.add('hidden');
-      btn.disabled = true;
-    }
-  }
-
-  function renderPlans() {
-    const plans = [
-      { code: 'free', name: '免费版', price: '¥0', desc: '每周期 3 次' },
-      { code: 'pro', name: '专业版', price: '¥99', desc: '每周期 100 次' },
-    ];
-    const wrap = document.getElementById('planCards');
-    wrap.innerHTML = '';
-    plans.forEach(p => {
-      const d = document.createElement('div');
-      d.className = 'flex-1 min-w-[180px] rounded-box border p-4 cursor-pointer transition ' +
-        (state.plan === p.code ? 'border-primary bg-primary/5' : 'border-base-300');
-      d.innerHTML = '<div class="font-semibold">' + p.name + '</div><div class="text-2xl font-semibold text-primary my-1">' + p.price + '</div><div class="text-sm opacity-60">' + p.desc + '</div>';
-      d.onclick = () => { state.plan = p.code; renderPlans(); };
-      wrap.appendChild(d);
-    });
-  }
-
-  async function subscribe() {
-    if (!state.tenantId) { showToast('appToast', '请先选择或创建租户', false); return; }
-    try {
-      const o = await api('/subscriptions/orders', { method: 'POST', body: { tenant_id: state.tenantId, plan_code: state.plan } });
-      if (o.pay_url.indexOf('http') === 0) {
-        window.location.href = o.pay_url;
-      } else {
-        const paid = await api(o.pay_url, { method: 'POST' });
-        showToast('appToast', '订阅成功！套餐 ' + paid.plan + '，配额 ' + paid.quota, true);
-        await refreshUsage();
-      }
-    } catch (e) { showToast('appToast', e.message, false); }
-  }
-
-  async function consume() {
-    if (!state.tenantId) return;
-    try {
-      const r = await api('/billing/consume?tenant_id=' + state.tenantId, { method: 'POST' });
-      showToast('appToast', '调用成功，剩余配额 ' + r.remaining, true);
-      await refreshUsage();
-    } catch (e) {
-      showToast('appToast', e.message, false);
-      await refreshUsage();
-    }
-  }
-
-  // 初始化
-  renderPlans();
-  if (state.token) { enterApp(); }
 </script>
 </body>
 </html>
