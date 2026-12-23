@@ -2,15 +2,18 @@
 .venv/
 __pycache__/
 *.pyc
+.pytest_cache/
+.ruff_cache/
 
-# 数据库（运行时生成，可删掉重置）
-saas.db
+# 数据库（限流计数，运行时生成，可删掉重置）
+*.db
+*.db-wal
+*.db-shm
 
 # 日志
-server.log
-pip-install.log
+*.log
 
-# 环境变量（真实密钥不进仓库）
+# 环境变量（本地配置不进仓库）
 .env
 
 # 内网穿透工具（本地工具，不进仓库）

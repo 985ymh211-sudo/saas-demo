@@ -1,7 +1,7 @@
 """FastAPI 应用入口。
 
 启动流程（lifespan）：
-    1. 建表 + 写种子数据（幂等）
+    1. 初始化 SQLite（仅一张限流计数表，幂等）
     2. 注册 API 路由
     3. 挂载前端静态页面（打开 http://127.0.0.1:8000/ 即网站首页）
 
@@ -10,14 +10,27 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 
-from .routers import auth, billing, images, subscriptions, tenants
-from .seed import init_db
+from .config import settings
+from .database import init_db
+from .routers import images
 
 # 前端静态资源目录（static/index.html 是网站首页）
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
+
+# 单文件前端没有任何外部依赖，CSP 只放行同源资源与 blob:/data: 预览图
+_CONTENT_SECURITY_POLICY = (
+    "default-src 'self'; "
+    "img-src 'self' blob: data:; "
+    "style-src 'self' 'unsafe-inline'; "
+    "script-src 'self' 'unsafe-inline'; "
+    "connect-src 'self'; "
+    "base-uri 'none'; "
+    "form-action 'none'; "
+    "frame-ancestors 'none'"
+)
 
 
 @asynccontextmanager
@@ -27,20 +40,33 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="SaaS 订阅制 MVP 演示",
-    description="多租户 + RBAC + 订阅计费 + 配额 的最小可运行闭环",
-    version="0.1.0",
+    title="图片压缩工具",
+    description=(
+        "免费在线图片压缩与格式转换：支持 JPG / PNG / WebP / AVIF，"
+        "保留透明通道与色彩配置，可等比缩放；图片仅在内存中处理，不保存、不记录。"
+        f"单文件最大 {settings.MAX_UPLOAD_MB}MB。"
+    ),
+    version="1.0.0",
     lifespan=lifespan,
 )
 
-app.include_router(auth.router)
-app.include_router(tenants.router)
-app.include_router(subscriptions.router)
-app.include_router(billing.router)
 app.include_router(images.router)
 
 
-@app.get("/health")
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    """给所有响应补上基础安全头；HTML 页面额外下发 CSP。"""
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    content_type = response.headers.get("content-type", "")
+    if content_type.startswith("text/html"):
+        response.headers.setdefault("Content-Security-Policy", _CONTENT_SECURITY_POLICY)
+    return response
+
+
+@app.get("/health", tags=["运维"])
 def health():
     return {"status": "ok"}
 
