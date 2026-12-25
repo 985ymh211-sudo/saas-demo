@@ -1032,15 +1032,9 @@
         <div class="price-grid">
           <div class="price-card">
             <div class="price-name"><span data-i18n="price.monthly.name">Pro 月付</span> <span class="tag" data-i18n="price.monthly.tag">30 天有效</span></div>
-            <div class="price-tag"><span id="priceMonthly">$4.99</span><small data-i18n="price.monthly.unit"> / 月</small></div>
+            <div class="price-tag"><span id="priceMonthly">¥19</span><small data-i18n="price.monthly.unit"> / 月</small></div>
             <p class="price-desc" id="monthlyDesc">激活后 30 天无限处理</p>
             <a id="payMonthly" class="btn btn-paypal" href="https://www.paypal.com/paypalme/yourname" target="_blank" rel="noopener noreferrer" data-i18n="price.paypal">立即升级 Pro</a>
-          </div>
-          <div class="price-card is-featured">
-            <div class="price-name"><span data-i18n="price.lifetime.name">Pro 终身</span> <span class="tag" data-i18n="price.lifetime.tag">一次买断</span></div>
-            <div class="price-tag"><span id="priceLifetime">$29</span><small data-i18n="price.lifetime.unit"> 一次</small></div>
-            <p class="price-desc" data-i18n="price.lifetime.desc">永久解锁，无需续费</p>
-            <a id="payLifetime" class="btn btn-paypal" href="https://www.paypal.com/paypalme/yourname" target="_blank" rel="noopener noreferrer" data-i18n="price.paypal">立即升级 Pro</a>
           </div>
         </div>
         <p id="proPayNote" class="pro-note"></p>
@@ -1074,7 +1068,7 @@
   const DEFAULT_UPGRADE = {
     paypal_link: 'https://www.paypal.com/paypalme/yourname',
     paypal_lifetime_link: 'https://www.paypal.com/paypalme/yourname',
-    monthly_price: '$4.99',
+    monthly_price: '¥19',
     lifetime_price: '$29',
     monthly_days: 30,
     contact: '',
@@ -1686,10 +1680,8 @@
   const proUpgrade = $('proUpgrade');
   const proBenefits = $('proBenefits');
   const priceMonthly = $('priceMonthly');
-  const priceLifetime = $('priceLifetime');
   const monthlyDesc = $('monthlyDesc');
   const payMonthly = $('payMonthly');
-  const payLifetime = $('payLifetime');
   const proPayNote = $('proPayNote');
   const codeInput = $('codeInput');
   const activateBtn = $('activateBtn');
@@ -2112,10 +2104,8 @@
       h('span', { text: t(key) })
     )));
     priceMonthly.textContent = info.monthly_price;
-    priceLifetime.textContent = info.lifetime_price;
     monthlyDesc.textContent = t('price.monthly.desc', { days: info.monthly_days });
     payMonthly.href = info.paypal_link;
-    payLifetime.href = info.paypal_lifetime_link;
 
     const contact = info.contact ? t('pro.contact', { contact: info.contact }) : '';
     proPayNote.textContent = t('pro.payNote', { contact });

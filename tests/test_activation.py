@@ -137,7 +137,7 @@ def test_usage_default_for_new_ip(client):
     upgrade = data["upgrade"]
     assert upgrade["paypal_link"].startswith("https://www.paypal.com/")
     assert upgrade["paypal_lifetime_link"].startswith("https://www.paypal.com/")
-    assert upgrade["monthly_price"] == "$4.99"
+    assert upgrade["monthly_price"] == "¥19"
     assert upgrade["lifetime_price"] == "$29"
     assert any("无限张数" in item for item in upgrade["benefits"])
     assert "code" not in data["pro"], "不应向客户端暴露激活码"

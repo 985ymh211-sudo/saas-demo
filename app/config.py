@@ -158,7 +158,7 @@ class Settings:
     STATS_ENABLED: bool = os.getenv("STATS_ENABLED", "1").strip().lower() not in ("0", "false", "no", "off")
 
     # ---- Pro 定价与收款 ----
-    PRO_MONTHLY_PRICE: str = _str_env("PRO_MONTHLY_PRICE", "$4.99")
+    PRO_MONTHLY_PRICE: str = _str_env("PRO_MONTHLY_PRICE", "¥19")
     PRO_LIFETIME_PRICE: str = _str_env("PRO_LIFETIME_PRICE", "$29")
     # 月付激活码兑换后解锁 Pro 的天数（到期后自动回到免费额度）
     PRO_MONTHLY_DAYS: int = _int_env("PRO_MONTHLY_DAYS", 30, minimum=1)
