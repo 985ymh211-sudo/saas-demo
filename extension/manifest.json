@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "图片压缩工具 - 免费压缩 JPG/PNG/WebP/AVIF",
+  "version": "1.0.0",
+  "description": "右键网页图片即可免费压缩/转换格式（JPG/PNG/WebP/AVIF），支持批量。图片不保存、不记录。",
+  "permissions": [
+    "contextMenus",
+    "downloads",
+    "notifications",
+    "scripting",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://saas-demo-vyin.onrender.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "图片压缩工具"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
